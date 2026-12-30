@@ -12,12 +12,15 @@ Backend Phase 1B selesai dan terverifikasi pada database terisolasi serta migras
 
 Phase 1C selesai dan terverifikasi pada domain logic pure TypeScript serta antarmuka latihan (`/practice` dan `/learn/[topicId]` untuk self-check, renderer Markdown aman, dan tautan latihan terkait) tanpa mengubah skema database. Laporan gate dan pemisahan status penerimaan backend vs UI tercatat di [kontrak & gate Phase 1C](phase-1c-practice.md) dan [ADR 0003](decisions/0003-phase-1c-practice.md).
 
-Phase 1D (Data Safety, Portable Backup & Settings) selesai dan terverifikasi pada backend dan halaman `/settings` melalui database uji terisolasi (ekspor/pratinjau/restore JSON portabel dengan validasi ketat, pre-restore recovery atomik + verifikasi checksum, rollback transaksi, `RESTORE_STALE`, rotasi `workspaceEpoch` / `WORKSPACE_RELOADED`, ringkasan penyimpanan nyata, preferensi tema & zona waktu, serta ekspor catatan individual Markdown). Kontrak dan keputusan arsitektur tercatat di [kontrak API Phase 1D](phase-1d-api.md) dan [ADR 0004](decisions/0004-phase-1d-backup-and-settings.md). Antarmuka penuh Phase 1A/1B (Dashboard, Roadmap, Library, Notes, Resources, Search) belum dibangun sehingga MVP penuh (`T13`–`T14`) belum diklaim selesai.
+Phase 1D (Data Safety, Portable Backup & Settings) selesai dan terverifikasi pada backend dan halaman `/settings` melalui database uji terisolasi (ekspor/pratinjau/restore JSON portabel dengan validasi ketat, pre-restore recovery atomik + verifikasi checksum, rollback transaksi, `RESTORE_STALE`, rotasi `workspaceEpoch` / `WORKSPACE_RELOADED`, ringkasan penyimpanan nyata, preferensi tema & zona waktu, serta ekspor catatan individual Markdown). Kontrak dan keputusan arsitektur tercatat di [kontrak API Phase 1D](phase-1d-api.md) dan [ADR 0004](decisions/0004-phase-1d-backup-and-settings.md).
+
+Integrasi UI/UX Final MVP telah selesai untuk seluruh 8 rute halaman (`/` Dashboard, `/roadmap`, `/learn` Library, `/learn/[topicId]` Topic Hub 5-tab, `/notes`, `/resources`, `/practice`, `/settings`), pencarian global `Ctrl+K`, serta 10 diagram konseptual SVG orisinal sesuai `illustrationSpecs` tanpa mengubah skema database maupun API backend yang sudah diverifikasi. Seluruh pengujian `P01`–`P08` dan `T01`–`T14` lulus penuh pada build produksi dan database uji terisolasi.
 
 | Slice | Scope | State |
 | --- | --- | --- |
-| Phase 0 | Local runtime, schema, seed, minimal shell and theme, verification | Verified and at owner review |
-| 1A | P01–P03 integrasi kurikulum dan API alur belajar | Backend lulus gate; antarmuka penuh belum dibangun |
-| 1B | P03–P05 dan P07 ilustrasi, gambar, sumber belajar, catatan, pencarian | Backend terverifikasi; renderer Markdown aman tersedia; antarmuka penuh belum dibangun |
-| 1C | P06 self-check, IPv4 Subnet Lab, dan Packet Journey | Domain logic & UI latihan terverifikasi |
-| 1D | P08 settings, storage usage, portable JSON export/preview/restore & recovery | Backend & UI `/settings` terverifikasi (`P08`, `T11`, `T12`); berhenti di gate 1D menunggu persetujuan pemilik & pelengkapan UI 1A/1B sebelum klaim MVP penuh (`T13`–`T14`) |
+| Phase 0 | Local runtime, schema, seed, minimal shell and theme, verification | Verified |
+| 1A | P01–P03 kurikulum, dashboard, roadmap, materi, status, checklist (backend + UI) | Verified |
+| 1B | P03–P05 dan P07 ilustrasi konseptual & gambar lokal, sumber belajar, catatan, pencarian global (backend + UI) | Verified |
+| 1C | P06 self-check, IPv4 Subnet Lab, dan Packet Journey (domain logic + UI) | Verified |
+| 1D | P08 settings, storage usage, portable JSON export/preview/restore & recovery (backend + UI) | Verified |
+| MVP Release | Integrasi penuh P01–P08 & T01–T14 (desktop 1440px, mobile 390px, aksesibilitas, round-trip terisolasi) | Verified — siap review akhir pemilik |

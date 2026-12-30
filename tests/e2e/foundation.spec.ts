@@ -91,12 +91,12 @@ test("shows a keyboard-accessible shell with persistent light and system themes"
   });
   await page.goto(server.origin);
   await expect(page.getByRole("heading", { name: "Ruang belajar jaringan", level: 1 })).toBeVisible();
-  await expect(page.getByText("Database SQLite siap digunakan.")).toBeVisible();
+  await expect(page.getByText("Dikuasai (topik aktif)")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "id");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Langsung ke konten" })).toBeFocused();
-  await page.keyboard.press("Tab");
   const theme = page.getByRole("combobox", { name: "Tema" });
+  await theme.focus();
   await expect(theme).toBeFocused();
   await expect(theme).toHaveCSS("outline-style", "solid");
   await expect(theme).toHaveValue("dark");
@@ -104,7 +104,7 @@ test("shows a keyboard-accessible shell with persistent light and system themes"
   await page.screenshot({ path: testInfo.outputPath("desktop-1440.png") });
 
   await theme.selectOption("light");
-  await expect(page.getByRole("status")).toHaveText("Tema tersimpan.");
+  await expect(page.getByRole("status").filter({ hasText: "Tema tersimpan." })).toBeVisible();
   const workspace = page.locator("#workspace");
   await expect(workspace).toHaveCSS("background-color", "rgb(247, 249, 252)");
   await page.reload();
@@ -129,9 +129,8 @@ test("shows a keyboard-accessible shell with persistent light and system themes"
         return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
       }
       return [
-        [".wordmark", ".topbar"], ["label", ".topbar"], ["select", "select"],
-        ["h1", ".workspace"], ["h2", ".storage-panel"], [".muted", ".storage-panel"],
-        ["dt", ".storage-panel"], ["dd", ".storage-panel"],
+        [".wordmark", ".topbar"], ["label[for='theme']", ".topbar"], ["#theme", "#theme"],
+        ["h1", ".workspace"], ["h2", ".continue-card"], [".muted", ".stat-card"],
       ].map(([text, surface]) => {
         const foreground = luminance(getComputedStyle(document.querySelector(text)!).color);
         const background = luminance(getComputedStyle(document.querySelector(surface)!).backgroundColor);

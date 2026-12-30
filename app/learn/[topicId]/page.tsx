@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ThemeSelect } from "../../../components/layout/theme-select";
-import { SelfCheckList } from "../../../components/learning/self-check-list";
-import { SafeMarkdown } from "../../../lib/markdown/render";
+import { WorkspaceShell } from "../../../components/layout/workspace-shell";
+import { TopicHubClient, type HubTab, type HubTopicData } from "../../../components/learning/topic-hub-client";
+import type { LearningStatus } from "../../../lib/learning/progress";
 import { getPracticeLinksForTopic } from "../../../lib/practice/helpers";
+import type { BuiltinDiagramKey } from "../../../lib/schemas/capture";
 import { idSchema } from "../../../lib/schemas/learning";
 import { loadConfig } from "../../../lib/server/config";
 import { getDatabase } from "../../../lib/server/db";
@@ -16,13 +16,20 @@ import { readSettings } from "../../../lib/server/workspace";
 export const dynamic = "force-dynamic";
 const local = loadConfig();
 
-type Context = { params: Promise<{ topicId: string }> };
+const VALID_TABS = new Set<HubTab>(["materi", "visual", "catatan", "referensi", "latihan"]);
 
-export default async function TopicPracticeViewPage({ params }: Context) {
+type Context = {
+  params: Promise<{ topicId: string }>;
+  searchParams: Promise<{ tab?: string }>;
+};
+
+export default async function TopicHubPage({ params, searchParams }: Context) {
   if (!allowsLocalRequest(await headers(), "GET", local)) notFound();
 
   const parsedId = idSchema.safeParse((await params).topicId);
   if (!parsedId.success) notFound();
+  const queryTab = (await searchParams).tab as HubTab | undefined;
+  const initialTab: HubTab = queryTab && VALID_TABS.has(queryTab) ? queryTab : "materi";
 
   const settings = await readSettings();
   const db = await getDatabase();
@@ -34,65 +41,93 @@ export default async function TopicPracticeViewPage({ params }: Context) {
     throw error;
   }
 
+  const relatedTopics = await db.topic.findMany({
+    where: { moduleId: topic.moduleId, id: { not: topic.id }, archivedAt: null },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    take: 6,
+    select: { id: true, title: true, contentState: true },
+  });
+
   const practiceLinks = getPracticeLinksForTopic(topic.id, topic.slug);
 
+  const hubTopic: HubTopicData = {
+    id: topic.id,
+    moduleId: topic.moduleId,
+    slug: topic.slug,
+    title: topic.title,
+    summary: topic.summary,
+    bodyMarkdown: topic.bodyMarkdown,
+    contentState: topic.contentState as "OUTLINE" | "READY",
+    status: topic.status as LearningStatus,
+    prerequisiteText: topic.prerequisiteText,
+    sortOrder: topic.sortOrder,
+    bookmarked: topic.bookmarked,
+    version: topic.version,
+    archivedAt: topic.archivedAt ? topic.archivedAt.toISOString() : null,
+    effectivelyArchived: topic.effectivelyArchived,
+    module: {
+      id: topic.module.id,
+      title: topic.module.title,
+      archivedAt: topic.module.archivedAt ? topic.module.archivedAt.toISOString() : null,
+    },
+    selfChecks: topic.selfChecks,
+    selfChecksInvalid: topic.selfChecksInvalid,
+    outcomes: topic.outcomes,
+    illustrations: topic.illustrations.map((il) => ({
+      id: il.id,
+      topicId: il.topicId,
+      title: il.title,
+      alt: il.alt,
+      caption: il.caption,
+      kind: il.kind as "BUILTIN" | "IMAGE" | "LINK",
+      diagramKey: il.diagramKey as BuiltinDiagramKey | null,
+      imageId: il.imageId,
+      imageUrl: il.imageUrl,
+      image: il.image
+        ? {
+            id: il.image.id,
+            originalName: il.image.originalName,
+            mime: il.image.mime,
+            size: il.image.size,
+            sha256: il.image.sha256,
+          }
+        : null,
+      externalUrl: il.externalUrl,
+      source: il.source,
+      sortOrder: il.sortOrder,
+      origin: il.origin,
+    })),
+    notes: topic.notes.map((n) => ({
+      id: n.id,
+      title: n.title,
+      kind: n.kind as "GENERAL" | "PRACTICE",
+      tagText: n.tagText,
+      pinned: n.pinned,
+      updatedAt: n.updatedAt.toISOString(),
+    })),
+    resources: topic.resources.map((r) => ({
+      id: r.id,
+      title: r.title,
+      type: r.type,
+      url: r.url,
+      citation: r.citation,
+      notes: r.notes,
+      attribution: r.attribution,
+      studyStatus: r.studyStatus as "SAVED" | "READ",
+      origin: r.origin,
+    })),
+  };
+
   return (
-    <div className="workspace" id="workspace" data-theme={settings.theme}>
-      <a className="skip-link" href="#main">Langsung ke konten</a>
-      <header className="topbar">
-        <div className="frame flex items-center justify-between gap-4">
-          <div className="topbar-brand">
-            <Link href="/" className="wordmark">NetPath</Link>
-            <nav className="topbar-nav" aria-label="Navigasi utama">
-              <Link href="/" className="nav-link">Beranda</Link>
-              <Link href="/practice" className="nav-link">Latihan</Link>
-              <Link href="/settings" className="nav-link">Pengaturan</Link>
-            </nav>
-          </div>
-          <ThemeSelect initialTheme={settings.theme} epoch={settings.workspaceEpoch} />
-        </div>
-      </header>
-
-      <main className="frame page-content" id="main" tabIndex={-1}>
-        <div className="page-header">
-          <p className="muted text-sm">{topic.module.title}</p>
-          <div className="topic-title-row">
-            <h1>{topic.title}</h1>
-            <span className={topic.contentState === "READY" ? "badge-info" : "badge-amber"}>
-              {topic.contentState === "READY" ? "Materi siap baca" : "Outline"}
-            </span>
-          </div>
-          {topic.summary && <p className="muted">{topic.summary}</p>}
-          {topic.effectivelyArchived && (
-            <div className="alert-error" role="note">
-              Topik atau modul ini sedang berada di arsip (tampilan baca saja).
-            </div>
-          )}
-        </div>
-
-        {practiceLinks.length > 0 && (
-          <section aria-labelledby="practice-links-heading" className="practice-card">
-            <h2 id="practice-links-heading">Latihan Terkait</h2>
-            <div className="practice-link-grid">
-              {practiceLinks.map((link) => (
-                <div key={link.href} className="practice-link-card">
-                  <p className="practice-link-desc">{link.description}</p>
-                  <Link href={link.href} className="btn-primary inline-link">
-                    {link.label}
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <SelfCheckList items={topic.selfChecks} invalid={topic.selfChecksInvalid} />
-
-        <section aria-labelledby="lesson-heading" className="practice-card reading-width">
-          <h2 id="lesson-heading">Materi</h2>
-          <SafeMarkdown content={topic.bodyMarkdown} />
-        </section>
-      </main>
-    </div>
+    <WorkspaceShell theme={settings.theme} epoch={settings.workspaceEpoch}>
+      <TopicHubClient
+        epoch={settings.workspaceEpoch}
+        timezone={settings.timezone}
+        initialTopic={hubTopic}
+        initialTab={initialTab}
+        practiceLinks={practiceLinks}
+        relatedTopics={relatedTopics}
+      />
+    </WorkspaceShell>
   );
 }

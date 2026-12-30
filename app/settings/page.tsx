@@ -1,7 +1,6 @@
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ThemeSelect } from "../../components/layout/theme-select";
+import { WorkspaceShell } from "../../components/layout/workspace-shell";
 import { SettingsWorkspace } from "../../components/settings/settings-workspace";
 import { loadConfig } from "../../lib/server/config";
 import { prismaErrorCode, WorkspaceNotReadyError } from "../../lib/server/db";
@@ -24,43 +23,26 @@ export default async function SettingsPage() {
   }
 
   return (
-    <div className="workspace" id="workspace" data-theme={overview?.theme ?? "dark"}>
-      <a className="skip-link" href="#main">Langsung ke konten</a>
-      <header className="topbar">
-        <div className="frame flex items-center justify-between gap-4">
-          <div className="topbar-brand">
-            <Link href="/" className="wordmark">NetPath</Link>
-            <nav className="topbar-nav" aria-label="Navigasi utama">
-              <Link href="/" className="nav-link">Beranda</Link>
-              <Link href="/practice" className="nav-link">Latihan</Link>
-              <Link href="/settings" className="nav-link active" aria-current="page">Pengaturan</Link>
-            </nav>
-          </div>
-          {overview && <ThemeSelect initialTheme={overview.theme} epoch={overview.workspaceEpoch} />}
-        </div>
-      </header>
+    <WorkspaceShell theme={overview?.theme ?? "dark"} epoch={overview?.workspaceEpoch}>
+      <div className="page-header">
+        <h1>Pengaturan &amp; Keamanan Data</h1>
+        <p className="muted">
+          Kelola tema, zona waktu, pantau kapasitas penyimpanan lokal, serta ekspor dan pulihkan cadangan JSON portabel dengan aman.
+        </p>
+      </div>
 
-      <main className="frame page-content" id="main" tabIndex={-1}>
-        <div className="page-header">
-          <h1>Pengaturan &amp; Keamanan Data</h1>
+      {overview ? (
+        <SettingsWorkspace initial={overview} />
+      ) : (
+        <section className="practice-card">
+          <h2>Penyimpanan belum siap</h2>
           <p className="muted">
-            Kelola tema, zona waktu, pantau kapasitas penyimpanan lokal, serta ekspor dan pulihkan cadangan JSON portabel dengan aman.
+            {setupRequired
+              ? "Jalankan pnpm db:migrate dan pnpm db:seed terlebih dahulu."
+              : "Penyimpanan lokal tidak dapat dibuka. Periksa konfigurasi lalu muat ulang halaman."}
           </p>
-        </div>
-
-        {overview ? (
-          <SettingsWorkspace initial={overview} />
-        ) : (
-          <section className="storage-panel">
-            <h2>Penyimpanan belum siap</h2>
-            <p className="muted">
-              {setupRequired
-                ? "Jalankan pnpm db:migrate dan pnpm db:seed terlebih dahulu."
-                : "Penyimpanan lokal tidak dapat dibuka. Periksa konfigurasi lalu muat ulang halaman."}
-            </p>
-          </section>
-        )}
-      </main>
-    </div>
+        </section>
+      )}
+    </WorkspaceShell>
   );
 }

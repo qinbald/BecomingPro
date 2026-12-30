@@ -1,87 +1,249 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ThemeSelect } from "../components/layout/theme-select";
+import { WorkspaceShell } from "../components/layout/workspace-shell";
+import {
+  CONTINUE_REASON_TEXT,
+  formatIndonesianDate,
+  STATUS_LABELS,
+  statusBadgeClass,
+} from "../lib/learning/labels";
+import type { LearningStatus } from "../lib/learning/progress";
 import { loadConfig } from "../lib/server/config";
 import { getDatabase, prismaErrorCode, WorkspaceNotReadyError } from "../lib/server/db";
 import { allowsLocalRequest } from "../lib/server/guard";
+import { readDashboard } from "../lib/server/learning";
 import { readSettings } from "../lib/server/workspace";
 
 export const dynamic = "force-dynamic";
 const local = loadConfig();
 
-const FEATURED_PRACTICE_SLUGS = ["subnetting-ipv4", "mac-ip-arp-gateway", "enkapsulasi-dan-perjalanan-paket"];
-
-export default async function Home() {
+export default async function DashboardPage() {
   if (!allowsLocalRequest(await headers(), "GET", local)) notFound();
+
   let settings: Awaited<ReturnType<typeof readSettings>> | undefined;
-  let featuredTopics: { id: string; title: string; slug: string }[] = [];
+  let dashboard: Awaited<ReturnType<typeof readDashboard>> | undefined;
+  let continueTopic: {
+    id: string;
+    title: string;
+    summary: string;
+    status: string;
+    contentState: string;
+    module: { title: string };
+  } | null = null;
   let setupRequired = false;
+
   try {
     settings = await readSettings();
     const db = await getDatabase();
-    featuredTopics = await db.topic.findMany({
-      where: { slug: { in: FEATURED_PRACTICE_SLUGS }, archivedAt: null, module: { archivedAt: null } },
-      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-      select: { id: true, title: true, slug: true },
-    });
+    dashboard = await readDashboard(db);
+    if (dashboard.continue) {
+      continueTopic = await db.topic.findUnique({
+        where: { id: dashboard.continue.topicId },
+        select: {
+          id: true,
+          title: true,
+          summary: true,
+          status: true,
+          contentState: true,
+          module: { select: { title: true } },
+        },
+      });
+    }
   } catch (error) {
     setupRequired = error instanceof WorkspaceNotReadyError || prismaErrorCode(error) === "P2021";
-    if (!setupRequired) console.error("WORKSPACE_READ_FAILED");
+    if (!setupRequired) console.error("DASHBOARD_READ_FAILED");
   }
 
   return (
-    <div className="workspace" id="workspace" data-theme={settings?.theme ?? "dark"}>
-      <a className="skip-link" href="#main">Langsung ke konten</a>
-      <header className="topbar">
-        <div className="frame flex items-center justify-between gap-4">
-          <p className="wordmark">NetPath</p>
-          {settings && <ThemeSelect initialTheme={settings.theme} epoch={settings.workspaceEpoch} />}
-        </div>
-      </header>
-
-      <main className="frame content" id="main" tabIndex={-1}>
+    <WorkspaceShell theme={settings?.theme ?? "dark"} epoch={settings?.workspaceEpoch}>
+      <div className="page-header">
         <h1>Ruang belajar jaringan</h1>
-        <section className="storage-panel" aria-labelledby="storage-title">
-          <h2 id="storage-title">Penyimpanan lokal</h2>
-          {settings ? (
-            <>
-              <p className="muted">Database SQLite siap digunakan.</p>
-              <dl className="storage-details">
-                <div><dt>Zona waktu</dt><dd>{settings.timezone}</dd></div>
-                <div><dt>Versi skema data</dt><dd>{settings.dataSchemaVersion}</dd></div>
-              </dl>
-            </>
-          ) : setupRequired ? (
-            <p className="muted">Jalankan <code>pnpm db:migrate</code> dan <code>pnpm db:seed</code>, lalu muat ulang halaman.</p>
-          ) : (
-            <p className="muted">Penyimpanan tidak dapat dibuka. Periksa konfigurasi lokal, lalu muat ulang halaman.</p>
-          )}
-        </section>
+        <p className="muted">
+          Pantau progres belajar aktual, lanjutkan materi berikutnya, dan kelola catatan teknis Anda.
+        </p>
+      </div>
 
-        {settings && (
-          <section className="storage-panel" aria-labelledby="practice-entry-title">
-            <h2 id="practice-entry-title">Latihan interaktif (Phase 1C)</h2>
-            <p className="muted">
-              Akses kalkulator dan latihan subnetting IPv4, simulasi Packet Journey, serta self-check materi terkait.
-            </p>
-            <div className="entry-links">
-              <Link href="/practice?tool=subnet" className="btn-primary inline-link">IPv4 Subnet Lab</Link>
-              <Link href="/practice?tool=packet&mode=CROSS_SUBNET" className="btn-secondary inline-link">
-                Simulasi Packet Journey
+      {!settings || !dashboard ? (
+        <section className="practice-card">
+          <h2>Penyimpanan belum siap</h2>
+          <p className="muted">
+            {setupRequired
+              ? "Jalankan pnpm db:migrate dan pnpm db:seed, lalu muat ulang halaman."
+              : "Penyimpanan lokal tidak dapat dibuka. Periksa konfigurasi lalu muat ulang halaman."}
+          </p>
+        </section>
+      ) : (
+        <>
+          {/* Continue Learning */}
+          {dashboard.continue && continueTopic ? (
+            <section className="continue-card" aria-labelledby="continue-heading">
+              <div>
+                <p className="muted text-sm" id="continue-heading">
+                  Lanjut belajar · {continueTopic.module.title}
+                </p>
+                <div className="row-inline" style={{ marginBlock: "0.3rem" }}>
+                  <h2>{continueTopic.title}</h2>
+                  <span className={statusBadgeClass(continueTopic.status)}>
+                    {STATUS_LABELS[continueTopic.status as LearningStatus] ?? continueTopic.status}
+                  </span>
+                  <span className={continueTopic.contentState === "READY" ? "badge-info" : "badge-muted"}>
+                    {continueTopic.contentState === "READY" ? "Siap baca" : "Outline"}
+                  </span>
+                </div>
+                <p className="muted text-sm">
+                  {CONTINUE_REASON_TEXT[dashboard.continue.reason] ?? ""}
+                </p>
+              </div>
+              <Link href={`/learn/${continueTopic.id}`} className="btn-primary inline-link">
+                Lanjut Belajar
               </Link>
-              <Link href="/settings" className="btn-secondary inline-link">
-                Pengaturan &amp; Cadangan
-              </Link>
-              {featuredTopics.map((topic) => (
-                <Link key={topic.id} href={`/learn/${topic.id}`} className="btn-ghost inline-link">
-                  Materi &amp; Self-Check: {topic.title}
-                </Link>
-              ))}
+            </section>
+          ) : (
+            <section className="empty-state" aria-label="Belum ada topik aktif">
+              <p><strong>Belum ada topik aktif pada roadmap.</strong></p>
+              <p className="muted text-sm">Tambahkan modul atau pulihkan topik arsip di halaman Roadmap untuk mulai belajar.</p>
+              <div>
+                <Link href="/roadmap" className="btn-primary inline-link">Buka Roadmap</Link>
+              </div>
+            </section>
+          )}
+
+          {/* Core Stats (zero fake metrics) */}
+          <section className="stat-row" aria-label="Ringkasan progres">
+            <div className="stat-card">
+              <span className="muted text-sm">Dikuasai (topik aktif)</span>
+              <span className="stat-value mono">
+                {dashboard.understoodCount} / {dashboard.activeCount}
+              </span>
+              <div className="progress-track" aria-hidden="true">
+                <div
+                  className="progress-fill"
+                  style={{ width: `${dashboard.progressPercent ?? 0}%` }}
+                />
+              </div>
+              <span className="muted text-sm">
+                Progres: <strong className="mono">{dashboard.progressPercent === null ? "—" : `${dashboard.progressPercent}%`}</strong>
+              </span>
+            </div>
+
+            <div className="stat-card">
+              <span className="muted text-sm">Perlu diulang (Review)</span>
+              <span className="stat-value mono">{dashboard.reviewCount}</span>
+              <span className="muted text-sm">
+                Topik berstatus Perlu diulang tidak dihitung sebagai Dikuasai.
+              </span>
+            </div>
+
+            <div className="stat-card">
+              <span className="muted text-sm">Aksi cepat</span>
+              <div className="row-inline" style={{ marginTop: "0.25rem" }}>
+                <Link href="/notes?new=1" className="btn-secondary inline-link">Catatan Baru</Link>
+                <Link href="/resources?new=1" className="btn-secondary inline-link">Tambah Referensi</Link>
+                <Link href="/practice" className="btn-ghost inline-link">Latihan</Link>
+              </div>
+              <span className="muted text-sm">
+                Penilaian Dikuasai bersifat mandiri, bukan bukti sertifikasi.
+              </span>
             </div>
           </section>
-        )}
-      </main>
-    </div>
+
+          {/* Recent Notes & Review Queue */}
+          <div className="two-col-grid">
+            <section className="practice-card" aria-labelledby="recent-notes-heading">
+              <div className="row-between">
+                <h2 id="recent-notes-heading">Catatan Terbaru</h2>
+                <Link href="/notes" className="md-link text-sm">Semua catatan</Link>
+              </div>
+              {dashboard.recentNotes.length === 0 ? (
+                <div className="empty-state">
+                  <p className="muted text-sm">Belum ada catatan pribadi.</p>
+                  <div>
+                    <Link href="/notes?new=1" className="btn-secondary inline-link">Tulis Catatan Pertama</Link>
+                  </div>
+                </div>
+              ) : (
+                <ul className="compact-list">
+                  {dashboard.recentNotes.map((note) => (
+                    <li key={note.id} className="module-progress-row">
+                      <div className="row-between">
+                        <Link href={`/notes?id=${note.id}`} className="topic-row-title">
+                          {note.title}
+                        </Link>
+                        <span className="badge-muted">
+                          {note.kind === "PRACTICE" ? "Latihan" : "Umum"}
+                        </span>
+                      </div>
+                      <p className="muted text-sm">
+                        {note.topic ? `${note.topic.title}${note.topic.effectivelyArchived ? " (terarsip)" : ""} · ` : ""}
+                        {formatIndonesianDate(note.updatedAt, settings.timezone)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="practice-card" aria-labelledby="review-queue-heading">
+              <div className="row-between">
+                <h2 id="review-queue-heading">Antrean Review ({dashboard.reviewCount})</h2>
+                <Link href="/roadmap?status=REVIEW" className="md-link text-sm">Filter di Roadmap</Link>
+              </div>
+              {dashboard.review.length === 0 ? (
+                <div className="empty-state">
+                  <p className="muted text-sm">Tidak ada topik yang ditandai Perlu diulang saat ini.</p>
+                </div>
+              ) : (
+                <ul className="compact-list">
+                  {dashboard.review.map((topic) => (
+                    <li key={topic.id} className="module-progress-row">
+                      <div className="row-between">
+                        <Link href={`/learn/${topic.id}`} className="topic-row-title">
+                          {topic.title}
+                        </Link>
+                        <span className="badge-amber">Perlu diulang</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+
+          {/* Module Progress */}
+          <section className="practice-card" aria-labelledby="module-progress-heading">
+            <div className="row-between">
+              <div>
+                <h2 id="module-progress-heading">Progres per Modul</h2>
+                <p className="muted text-sm">Hanya menghitung modul dan topik aktif (topik arsip dikecualikan).</p>
+              </div>
+              <Link href="/roadmap" className="md-link text-sm">Kelola Roadmap</Link>
+            </div>
+
+            {dashboard.modules.length === 0 ? (
+              <p className="muted text-sm">Belum ada modul aktif.</p>
+            ) : (
+              <ul className="module-progress-list">
+                {dashboard.modules.map((mod) => (
+                  <li key={mod.id} className="module-progress-row">
+                    <div className="row-between">
+                      <Link href={`/roadmap?moduleId=${mod.id}`} className="topic-row-title">
+                        {mod.title}
+                      </Link>
+                      <span className="mono text-sm muted">
+                        {mod.understoodCount}/{mod.activeCount} ({mod.progressPercent === null ? "—" : `${mod.progressPercent}%`})
+                      </span>
+                    </div>
+                    <div className="progress-track" aria-hidden="true">
+                      <div className="progress-fill" style={{ width: `${mod.progressPercent ?? 0}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
+    </WorkspaceShell>
   );
 }

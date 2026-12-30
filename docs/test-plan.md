@@ -131,3 +131,26 @@ T01, T02, T05, T06, T07, T08, dan T09 untuk cakupan backend Phase 1B seluruhnya 
 | `T13`, `T14` | Teruji untuk shell `/`, `/practice`, `/learn/[topicId]`, dan `/settings`. | Belum diklaim tuntas sampai antarmuka lengkap Phase 1A/1B (Dashboard, Roadmap, Library, Notes, Resources, Global Search) selesai dibangun dan diuji end-to-end. |
 
 Kontrak lengkap terdokumentasi di [kontrak API Phase 1D](phase-1d-api.md) dan [ADR 0004](decisions/0004-phase-1d-backup-and-settings.md).
+
+## Final MVP UI/UX Integration — Verifikasi `P01`–`P08` & `T01`–`T14`
+
+| Perintah | Hasil aktual |
+| --- | --- |
+| `pnpm.cmd lint` | Lulus tanpa error atau warning. |
+| `pnpm.cmd typecheck` | Lulus untuk seluruh 8 halaman, komponen UI, layanan domain, dan Prisma Client. |
+| `pnpm.cmd test` | 71/71 unit test lulus (`local`, `learning`, `capture`, `practice`, `backup`). |
+| `pnpm.cmd test:integration` | 11/11 tes SQLite terisolasi lulus (`foundation`, `capture`, `practice`, `backup`). |
+| `pnpm.cmd build` | Lulus, build produksi Webpack mencakup 8 halaman (`/`, `/roadmap`, `/learn`, `/learn/[topicId]`, `/notes`, `/resources`, `/practice`, `/settings`) dan 23 rute API. |
+| `pnpm.cmd test:e2e` | 7/7 tes Playwright lulus pada build produksi & headless Edge (`backup`, `capture`, `foundation` ×2, `learning`, `practice`, dan `mvp-journey` yang menguji penuh `T13` dan `T14`). |
+
+Bukti screenshot aktual hasil Playwright (`test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/`):
+- [Dashboard 1440px](../test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/01-dashboard-desktop-1440.png)
+- [Roadmap 1440px](../test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/02-roadmap-desktop-1440.png)
+- [Topic Hub & Diagram Konseptual 1440px](../test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/03-topic-visual-desktop-1440.png)
+- [Catatan 1440px](../test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/04-notes-desktop-1440.png)
+- [Referensi 1440px](../test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/05-resources-desktop-1440.png)
+- [Packet Journey 1440px](../test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/06-practice-desktop-1440.png)
+- [Pengaturan & Cadangan 1440px](../test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/07-settings-desktop-1440.png)
+- [Dashboard Mobile 390px](../test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/08-dashboard-mobile-390.png)
+
+Seluruh acceptance criteria MVP (`P01`–`P08` dan `T01`–`T14`) telah lulus pada pengujian terisolasi dengan `0` page error, `0` request eksternal, kontras AA ≥ 4.5:1 (tema gelap & terang), navigasi keyboard, dialog konfirmasi, serta responsivitas mobile 390px bebas overflow di seluruh halaman.

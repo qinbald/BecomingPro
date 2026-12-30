@@ -25,8 +25,8 @@ test("menjalankan alur interaksi Phase 1C: self-check, IPv4 Subnet Lab, Packet J
     const subnetTopic = allTopics.find((t) => t.slug === "subnetting-ipv4")!;
     const outlineTopic = allTopics.find((t) => t.contentState === "OUTLINE")!;
 
-    // 1. Open topic page: verify self-check reveal (question first, answer hidden), safe Markdown, practice link
-    await page.goto(`${origin}/learn/${subnetTopic.id}`);
+    // 1. Open topic page: verify self-check reveal (question first, answer hidden) on Latihan tab, safe Markdown, practice link
+    await page.goto(`${origin}/learn/${subnetTopic.id}?tab=latihan`);
     await expect(page.getByRole("heading", { name: "Self-Check Mandiri", level: 2 })).toBeVisible();
     const firstToggle = page.getByRole("button", { name: "Tampilkan jawaban" }).first();
     await expect(firstToggle).toHaveAttribute("aria-expanded", "false");
@@ -34,7 +34,7 @@ test("menjalankan alur interaksi Phase 1C: self-check, IPv4 Subnet Lab, Packet J
     await expect(page.getByRole("button", { name: "Sembunyikan jawaban" }).first()).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByText("Pembahasan:").first()).toBeVisible();
 
-    // Open outline topic -> empty self-check state + verify safe Markdown blocks HTML & remote images
+    // Open outline topic -> safe Markdown blocks HTML & remote images, Latihan tab shows empty self-check state
     const settingsResp = await requestLocal(origin, "/api/settings", "GET");
     const epoch = JSON.parse(settingsResp.text).data.workspaceEpoch as string;
     const patchSafe = await requestLocal(origin, `/api/topics/${outlineTopic.id}`, "PATCH", {
@@ -48,13 +48,14 @@ test("menjalankan alur interaksi Phase 1C: self-check, IPv4 Subnet Lab, Packet J
     expect(patchSafe.status).toBe(200);
 
     await page.goto(`${origin}/learn/${outlineTopic.id}`);
-    await expect(page.getByText("Belum ada pertanyaan self-check untuk topik ini.")).toBeVisible();
     await expect(page.getByText("[Gambar jarak jauh diblokir: remote]")).toBeVisible();
     await expect(page.getByText(/Gambar tidak tersedia/)).toBeVisible();
     expect(await page.evaluate(() => Boolean((window as unknown as { __netpathXss?: number }).__netpathXss))).toBe(false);
+    await page.getByRole("tab", { name: "Latihan" }).click();
+    await expect(page.getByText("Belum ada pertanyaan self-check untuk topik ini.")).toBeVisible();
 
-    // Return to subnetting topic and click practice link
-    await page.goto(`${origin}/learn/${subnetTopic.id}`);
+    // Return to subnetting topic Latihan tab and click practice link
+    await page.goto(`${origin}/learn/${subnetTopic.id}?tab=latihan`);
     await page.getByRole("link", { name: "Buka IPv4 Subnet Lab" }).click();
     await expect(page).toHaveURL(new RegExp(`/practice\\?tool=subnet&topicId=${subnetTopic.id}`));
     await expect(page.getByText("Latihan terkait materi:")).toBeVisible();

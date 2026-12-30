@@ -1,7 +1,6 @@
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ThemeSelect } from "../../components/layout/theme-select";
+import { WorkspaceShell } from "../../components/layout/workspace-shell";
 import { PracticeWorkspace } from "../../components/practice/practice-workspace";
 import type { JourneyMode } from "../../lib/practice/netpath-practice-logic";
 import { idSchema } from "../../lib/schemas/learning";
@@ -49,49 +48,32 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
   }
 
   return (
-    <div className="workspace" id="workspace" data-theme={settings?.theme ?? "dark"}>
-      <a className="skip-link" href="#main">Langsung ke konten</a>
-      <header className="topbar">
-        <div className="frame flex items-center justify-between gap-4">
-          <div className="topbar-brand">
-            <Link href="/" className="wordmark">NetPath</Link>
-            <nav className="topbar-nav" aria-label="Navigasi utama">
-              <Link href="/" className="nav-link">Beranda</Link>
-              <Link href="/practice" className="nav-link active" aria-current="page">Latihan</Link>
-              <Link href="/settings" className="nav-link">Pengaturan</Link>
-            </nav>
-          </div>
-          {settings && <ThemeSelect initialTheme={settings.theme} epoch={settings.workspaceEpoch} />}
-        </div>
-      </header>
+    <WorkspaceShell theme={settings?.theme ?? "dark"} epoch={settings?.workspaceEpoch}>
+      <div className="page-header">
+        <h1>Latihan Interaktif Jaringan</h1>
+        <p className="muted">
+          Simulasi interaktif berjalan lokal di browser tanpa lalu lintas jaringan nyata. Hasil latihan tidak otomatis mengubah status penguasaan materi.
+        </p>
+      </div>
 
-      <main className="frame page-content" id="main" tabIndex={-1}>
-        <div className="page-header">
-          <h1>Latihan Interaktif Jaringan</h1>
+      {settings ? (
+        <PracticeWorkspace
+          epoch={settings.workspaceEpoch}
+          topics={topics}
+          initialTool={initialTool}
+          initialMode={initialMode}
+          linkedTopic={linkedTopic}
+        />
+      ) : (
+        <section className="practice-card">
+          <h2>Penyimpanan belum siap</h2>
           <p className="muted">
-            Alat praktik berjalan lokal di browser tanpa lalu lintas jaringan nyata. Hasil latihan tidak otomatis mengubah status penguasaan materi.
+            {setupRequired
+              ? "Jalankan pnpm db:migrate dan pnpm db:seed terlebih dahulu."
+              : "Penyimpanan lokal tidak dapat dibuka. Periksa konfigurasi lalu muat ulang halaman."}
           </p>
-        </div>
-
-        {settings ? (
-          <PracticeWorkspace
-            epoch={settings.workspaceEpoch}
-            topics={topics}
-            initialTool={initialTool}
-            initialMode={initialMode}
-            linkedTopic={linkedTopic}
-          />
-        ) : (
-          <section className="storage-panel">
-            <h2>Penyimpanan belum siap</h2>
-            <p className="muted">
-              {setupRequired
-                ? "Jalankan pnpm db:migrate dan pnpm db:seed terlebih dahulu."
-                : "Penyimpanan lokal tidak dapat dibuka. Periksa konfigurasi lalu muat ulang halaman."}
-            </p>
-          </section>
-        )}
-      </main>
-    </div>
+        </section>
+      )}
+    </WorkspaceShell>
   );
 }

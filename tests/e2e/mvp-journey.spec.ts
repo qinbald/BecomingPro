@@ -1,0 +1,178 @@
+import { expect, test } from "@playwright/test";
+import { createTestDatabase } from "../support/database";
+import { makeMinimalPng } from "../support/images";
+import { startTestServer } from "../support/local-server";
+
+test("T13 & T14: perjalanan penuh MVP dari Dashboard hingga Backup/Restore terisolasi, responsif, dan screenshot aktual", async ({ page }, testInfo) => {
+  const fixtureA = createTestDatabase();
+  const fixtureB = createTestDatabase();
+  let server: Awaited<ReturnType<typeof startTestServer>> | undefined;
+  const pageErrors: string[] = [];
+  const externalRequests: string[] = [];
+
+  try {
+    fixtureA.migrate();
+    fixtureA.seed();
+    server = await startTestServer(fixtureA.env);
+    let origin = server.origin;
+
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    page.on("request", (request) => {
+      if (!request.url().startsWith(origin + "/")) externalRequests.push(request.url());
+    });
+
+    // 1. Dashboard (fresh seed: 0/90 understood, 0% progress, Continue ready)
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}/`);
+    await expect(page.getByRole("heading", { name: "Ruang belajar jaringan", level: 1 })).toBeVisible();
+    await expect(page.getByText("0 / 90")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("01-dashboard-desktop-1440.png"), fullPage: false });
+
+    // 2. Roadmap -> filter & open Subnetting IPv4
+    await page.getByRole("link", { name: "Roadmap" }).first().click();
+    await expect(page.getByRole("heading", { name: "Roadmap Kurikulum", level: 1 })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("02-roadmap-desktop-1440.png"), fullPage: false });
+
+    await page.getByLabel("Cari judul topik").fill("Subnetting IPv4");
+    await page.getByRole("link", { name: "Subnetting IPv4" }).click();
+    await expect(page).toHaveURL(/\/learn\/[0-9a-f-]+$/);
+    await expect(page.getByRole("heading", { name: "Subnetting IPv4", level: 1 })).toBeVisible();
+
+    // 3. Topic Hub: Materi, Visual (builtin SVG + upload local PNG image), Checklist, Status belajar
+    await page.getByRole("tab", { name: /Visual/ }).click();
+    await expect(page.getByText("Ilustrasi Konseptual").first()).toBeVisible();
+    await expect(page.locator(".diagram-svg").first()).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("03-topic-visual-desktop-1440.png"), fullPage: false });
+
+    await page.getByRole("button", { name: "+ Tambah Ilustrasi" }).click();
+    await page.getByLabel("Judul ilustrasi").fill("Diagram uji lokal");
+    await page.getByLabel("Alternatif teks (wajib untuk aksesibilitas)").fill("Tangkapan layar subnet uji");
+    await page.getByLabel(/Berkas gambar/).setInputFiles({
+      name: "uji-subnet.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(makeMinimalPng(40, 24)),
+    });
+    await page.getByRole("button", { name: "Simpan Ilustrasi" }).click();
+    await expect(page.getByText("Gambar Lokal")).toBeVisible();
+
+    // Checklist independent of status
+    const firstOutcomeCheckbox = page.locator("aside input[type='checkbox']").first();
+    await firstOutcomeCheckbox.click();
+    await expect(firstOutcomeCheckbox).toBeChecked();
+    await expect(page.locator("#topic-status-select")).toHaveValue("NOT_STARTED");
+
+    // Set learning status to UNDERSTOOD
+    await page.locator("#topic-status-select").selectOption("UNDERSTOOD");
+    await expect(page.getByText("Status belajar diperbarui.")).toBeVisible();
+
+    // 4. Catatan (standalone + topic-linked) & Referensi
+    await page.getByRole("link", { name: "Catatan", exact: true }).first().click();
+    await expect(page.getByRole("heading", { name: "Catatan Pribadi", level: 1 })).toBeVisible();
+    await page.getByLabel("Judul catatan").fill("Catatan perjalanan MVP");
+    await page.getByLabel("Tag / label (opsional)").fill("ringkasan, mvp");
+    await page.getByLabel("Isi catatan (Markdown)").fill("Subnet `/26` membagi `/24` menjadi 4 blok masing-masing 62 host usable.");
+    await page.getByRole("button", { name: /Simpan Catatan/ }).click();
+    await expect(page.getByText("Catatan baru tersimpan.")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("04-notes-desktop-1440.png"), fullPage: false });
+
+    await page.getByRole("link", { name: "Referensi" }).first().click();
+    await expect(page.getByRole("heading", { name: "Sumber Belajar & Referensi", level: 1 })).toBeVisible();
+    await expect(page.getByText("IETF — RFC 4632: CIDR")).toBeVisible();
+    await page.getByRole("button", { name: "+ Tambah Referensi" }).click();
+    await page.getByLabel("Judul sumber").fill("Catatan buku jaringan pribadi");
+    await page.getByLabel("Sitasi (wajib jika tanpa URL)").fill("Kurose & Ross — Computer Networking, Bab 4");
+    await page.getByRole("button", { name: "Simpan Referensi" }).click();
+    await expect(page.getByText(/Catatan buku jaringan pribadi.*ditambahkan/)).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("05-resources-desktop-1440.png"), fullPage: false });
+
+    // 5. Global Search via keyboard shortcut Ctrl+K
+    await page.keyboard.press("Control+k");
+    const searchInput = page.locator("#global-search-input");
+    await expect(searchInput).toBeFocused();
+    await searchInput.fill("perjalanan MVP");
+    await expect(page.getByRole("link", { name: /Catatan perjalanan MVP/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // 6. Library check
+    await page.getByRole("link", { name: "Materi" }).first().click();
+    await expect(page.getByRole("heading", { name: "Perpustakaan Materi", level: 1 })).toBeVisible();
+    await expect(page.getByText("Jalur Rekomendasi Pemula (10 Materi Siap Baca)")).toBeVisible();
+
+    // 7. Practice page check & screenshot
+    await page.getByRole("link", { name: "Latihan" }).first().click();
+    await expect(page.getByRole("heading", { name: "Latihan Interaktif Jaringan", level: 1 })).toBeVisible();
+    await page.getByRole("tab", { name: "Packet Journey" }).click();
+    await page.getByRole("button", { name: "Berikutnya" }).click();
+    await page.screenshot({ path: testInfo.outputPath("06-practice-desktop-1440.png"), fullPage: false });
+
+    // 8. Dashboard reflects updated progress (1/90) and recent note
+    await page.getByRole("link", { name: "Dashboard" }).first().click();
+    await expect(page.getByText("1 / 90")).toBeVisible();
+    await expect(page.getByText("Catatan perjalanan MVP")).toBeVisible();
+
+    // 9. Backup Export on DB A
+    await page.getByRole("link", { name: "Pengaturan" }).first().click();
+    await expect(page.getByRole("heading", { name: "Pengaturan & Keamanan Data", level: 1 })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("07-settings-desktop-1440.png"), fullPage: false });
+
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Unduh Cadangan JSON" }).click(),
+    ]);
+    const backupPath = await download.path();
+    expect(backupPath).toBeTruthy();
+
+    // 10. Restore into a COMPLETELY SEPARATE clean isolated DB B and verify round-trip persistence!
+    await server.close();
+    fixtureB.migrate();
+    fixtureB.seed();
+    server = await startTestServer(fixtureB.env);
+    origin = server.origin;
+
+    await page.goto(`${origin}/`);
+    await expect(page.getByText("0 / 90")).toBeVisible();
+
+    await page.goto(`${origin}/settings`);
+    await page.getByLabel("Pilih berkas cadangan (.json)").setInputFiles(backupPath!);
+    await page.getByRole("button", { name: "Pratinjau Snapshot" }).click();
+    await expect(page.getByRole("heading", { name: /Pratinjau Pemulihan/ })).toBeVisible();
+    await page.getByPlaceholder("REPLACE MY DATA").fill("REPLACE MY DATA");
+    await page.getByRole("button", { name: "Pulihkan & Ganti Seluruh Data" }).click();
+    await expect(page.getByText(/Pemulihan berhasil/)).toBeVisible();
+
+    // Restart server on DB B and confirm restored progress, note, resource, and local image survived!
+    await server.close();
+    server = await startTestServer(fixtureB.env);
+    origin = server.origin;
+
+    await page.goto(`${origin}/`);
+    await expect(page.getByText("1 / 90")).toBeVisible();
+    await expect(page.getByText("Catatan perjalanan MVP")).toBeVisible();
+
+    // 11. T14 Mobile 390px layout & drawer check across all primary pages
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ["/", "/roadmap", "/learn", "/notes", "/resources", "/practice", "/settings"]) {
+      await page.goto(`${origin}${path}`);
+      const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      expect(fits, `Mobile 390px overflow on ${path}`).toBe(true);
+    }
+    await page.goto(`${origin}/`);
+    await page.screenshot({ path: testInfo.outputPath("08-dashboard-mobile-390.png"), fullPage: false });
+
+    // Mobile nav drawer opens and closes with Escape
+    await page.getByRole("button", { name: "Buka menu navigasi" }).click();
+    await expect(page.getByRole("complementary", { name: "Navigasi seluler" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("complementary", { name: "Navigasi seluler" })).toHaveCount(0);
+
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  } finally {
+    try {
+      await server?.close();
+    } finally {
+      fixtureA.dispose();
+      fixtureB.dispose();
+    }
+  }
+});
