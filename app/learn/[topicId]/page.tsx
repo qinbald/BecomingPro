@@ -46,6 +46,7 @@ export default async function TopicPracticeViewPage({ params }: Context) {
             <nav className="topbar-nav" aria-label="Navigasi utama">
               <Link href="/" className="nav-link">Beranda</Link>
               <Link href="/practice" className="nav-link">Latihan</Link>
+              <Link href="/settings" className="nav-link">Pengaturan</Link>
             </nav>
           </div>
           <ThemeSelect initialTheme={settings.theme} epoch={settings.workspaceEpoch} />

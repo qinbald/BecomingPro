@@ -113,3 +113,21 @@ T01, T02, T05, T06, T07, T08, dan T09 untuk cakupan backend Phase 1B seluruhnya 
 | P06 | IPv4 Subnet Lab (`/0`–`/32`, biner, pengecualian `/31` & `/32`, catatan `/0`, mode latihan), Packet Journey (`SAME_SUBNET`/`CROSS_SUBNET`, SVG sesuai `edges`, pemisahan ARP/frame/IPv4, navigasi/reset), Self-Check manual reveal & tahan JSON rusak, tautan dari topik terkait, serta simpan eksplisit ke Note `PRACTICE` semuanya lulus di unit, integrasi, dan E2E browser. | Terintegrasi penuh ke navigasi antarmuka Phase 1A/1B ketika halaman Dashboard/Roadmap/Library/Notes/Resources dibangun. |
 
 `T10` lulus penuh; regresi `T01`–`T09` lulus. Dokumentasi gate dan keterbatasan simulasi tercatat di [kontrak & gate Phase 1C](phase-1c-practice.md).
+
+## Phase 1D — Verifikasi Data Safety, Backup & Settings
+
+| Perintah | Hasil aktual |
+| --- | --- |
+| `pnpm.cmd lint` | Lulus tanpa error atau warning. |
+| `pnpm.cmd typecheck` | Lulus, termasuk seluruh rute baru (`/settings`, `/api/backup/*`, `/api/settings/overview`, `/api/settings/preferences`, `/api/notes/[id]/export`). |
+| `pnpm.cmd test` | 71/71 lulus (termasuk 6 suite pada `tests/unit/backup.test.ts`: skema snapshot, serialisasi kanonis, digest deterministik, base64 kanonis & checksum, relasi/keunikan, batas ukuran UTF-8, versi skema tidak didukung, MIME/SVG spoof, timestamp/enum/UUID invalid, dan stream berbatas). |
+| `pnpm.cmd test:integration` | 11/11 lulus pada SQLite terisolasi (termasuk 2 suite `tests/integration/backup.test.ts`: round-trip export & restore dengan kesetaraan penuh seluruh 9 model + arsip + timestamp + versi + SHA-256 gambar PNG/JPEG/WebP + batas kuota tepat + ekspor catatan Markdown + file recovery valid di disk; serta uji gagal: backup rusak, gagal recovery `500 RECOVERY_FAILED`, injeksi kegagalan tengah transaksi dengan rollback utuh, `409 RESTORE_STALE`, `409 WORKSPACE_RELOADED`, dan balapan mutasi bersamaan vs restore di bawah write gate). |
+| `pnpm.cmd build` | Lulus, build produksi Webpack mencakup 23 rute API dan halaman `/`, `/practice`, `/learn/[topicId]`, `/settings`. |
+| `pnpm.cmd test:e2e` | 6/6 lulus pada build produksi dengan DB terisolasi & headless Edge (`backup.spec.ts`, `capture.spec.ts`, `foundation.spec.ts` ×2, `learning.spec.ts`, `practice.spec.ts`; memverifikasi alur `/settings` ekspor, file rusak, pratinjau, batal, `RESTORE_STALE`, konfirmasi `REPLACE MY DATA`, restore, pesan recovery, reload, `WORKSPACE_RELOADED`, simpan preferensi tema/zona waktu, ekspor catatan Markdown, dan responsivitas mobile 390px tanpa overflow). |
+
+| PRD / Test | Bukti Phase 1D | Penerimaan tersisa |
+| --- | --- | --- |
+| `P08`, `T11`, `T12` | Lulus penuh pada unit, integrasi SQLite terisolasi, dan E2E `/settings`. Database personal `data/netpath.db` tidak disentuh untuk pengujian restore. | — |
+| `T13`, `T14` | Teruji untuk shell `/`, `/practice`, `/learn/[topicId]`, dan `/settings`. | Belum diklaim tuntas sampai antarmuka lengkap Phase 1A/1B (Dashboard, Roadmap, Library, Notes, Resources, Global Search) selesai dibangun dan diuji end-to-end. |
+
+Kontrak lengkap terdokumentasi di [kontrak API Phase 1D](phase-1d-api.md) dan [ADR 0004](decisions/0004-phase-1d-backup-and-settings.md).

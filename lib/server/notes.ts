@@ -227,3 +227,28 @@ export async function archiveNote(tx: Tx, id: string, expectedVersion?: number) 
   });
   if (!result.count) throw noteConflict();
 }
+
+export async function exportNoteMarkdown(db: PrismaClient, id: string) {
+  const note = await readNote(db, id);
+  const lines = [
+    `# ${note.title}`,
+    "",
+    `- **Tipe:** ${note.kind === "PRACTICE" ? "Latihan (PRACTICE)" : "Umum (GENERAL)"}`,
+    ...(note.topic ? [`- **Topik:** ${note.topic.title}${note.topic.effectivelyArchived ? " (terarsip)" : ""}`] : []),
+    ...(note.tagText ? [`- **Tag:** ${note.tagText}`] : []),
+    `- **Diperbarui (UTC):** ${note.updatedAt.toISOString()}`,
+    ...(note.archivedAt ? [`- **Diarsipkan (UTC):** ${note.archivedAt.toISOString()}`] : []),
+    "",
+    "---",
+    "",
+    note.bodyMarkdown,
+    "",
+  ];
+  const markdown = lines.join("\n");
+  const bytes = new Uint8Array(Buffer.from(markdown, "utf8"));
+  return {
+    filename: `netpath-catatan-${note.id.slice(0, 8)}.md`,
+    markdown,
+    bytes,
+  };
+}

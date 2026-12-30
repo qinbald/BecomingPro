@@ -58,6 +58,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
             <nav className="topbar-nav" aria-label="Navigasi utama">
               <Link href="/" className="nav-link">Beranda</Link>
               <Link href="/practice" className="nav-link active" aria-current="page">Latihan</Link>
+              <Link href="/settings" className="nav-link">Pengaturan</Link>
             </nav>
           </div>
           {settings && <ThemeSelect initialTheme={settings.theme} epoch={settings.workspaceEpoch} />}

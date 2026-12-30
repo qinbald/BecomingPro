@@ -70,6 +70,9 @@ export default async function Home() {
               <Link href="/practice?tool=packet&mode=CROSS_SUBNET" className="btn-secondary inline-link">
                 Simulasi Packet Journey
               </Link>
+              <Link href="/settings" className="btn-secondary inline-link">
+                Pengaturan &amp; Cadangan
+              </Link>
               {featuredTopics.map((topic) => (
                 <Link key={topic.id} href={`/learn/${topic.id}`} className="btn-ghost inline-link">
                   Materi &amp; Self-Check: {topic.title}

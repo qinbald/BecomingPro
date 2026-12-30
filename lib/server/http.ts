@@ -128,3 +128,54 @@ export async function readBoundedMultipart(
     throw malformed;
   }
 }
+
+export async function readBoundedJsonBytes(
+  request: Request,
+  limit: number,
+  tooLargeMessage = "Ukuran snapshot melebihi batas maksimal 64 MiB.",
+): Promise<{ bytes: Uint8Array; text: string }> {
+  const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
+    throw new HttpError(415, "UNSUPPORTED_MEDIA_TYPE", "Gunakan Content-Type application/json.");
+  }
+
+  const tooLarge = new HttpError(413, "BODY_TOO_LARGE", tooLargeMessage);
+  const malformed = new HttpError(400, "INVALID_JSON", "Isi snapshot harus berupa JSON UTF-8 yang valid.");
+  const declaredSize = request.headers.get("content-length");
+  if (declaredSize !== null) {
+    if (!/^\d+$/.test(declaredSize)) throw malformed;
+    if (Number(declaredSize) > limit) throw tooLarge;
+  }
+  if (!request.body) throw malformed;
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const chunks: Uint8Array[] = [];
+  const parts: string[] = [];
+  let size = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) throw tooLarge;
+      chunks.push(value);
+      parts.push(decoder.decode(value, { stream: true }));
+    }
+    parts.push(decoder.decode());
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error instanceof HttpError ? error : malformed;
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { bytes, text: parts.join("") };
+}
