@@ -1,10 +1,19 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { isSafeMarkdownHref, isSafeMarkdownImageSrc } from "./policy";
 
 function SafeInternalImage({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth === 0) {
+      setFailed(true);
+    }
+  }, [src]);
+
   if (failed) {
     return (
       <span className="md-missing-image" role="note">
@@ -15,10 +24,10 @@ function SafeInternalImage({ src, alt }: { src: string; alt: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={imgRef}
       src={src}
       alt={alt}
       className="md-image"
-      loading="lazy"
       onError={() => setFailed(true)}
     />
   );

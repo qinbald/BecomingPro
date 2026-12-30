@@ -517,12 +517,12 @@ export function validateSnapshotBytes(
   };
 }
 
-async function readCurrentBackupData(
-  db: PrismaClient,
+export async function readBackupData(
+  db: Prisma.TransactionClient,
   includeImageBytes: boolean,
 ): Promise<{ data: BackupData; workspaceEpoch: string }> {
   const [modules, topics, outcomes, notes, resources, illustrations, images, preference, appMeta] =
-    await db.$transaction([
+    await Promise.all([
       db.module.findMany({ orderBy: { id: "asc" } }),
       db.topic.findMany({ orderBy: { id: "asc" } }),
       db.outcome.findMany({ orderBy: { id: "asc" } }),
@@ -648,6 +648,10 @@ async function readCurrentBackupData(
   };
 
   return { data, workspaceEpoch: appMeta.workspaceEpoch };
+}
+
+function readCurrentBackupData(db: PrismaClient, includeImageBytes: boolean) {
+  return db.$transaction((tx) => readBackupData(tx, includeImageBytes));
 }
 
 export async function exportWorkspaceBackup(

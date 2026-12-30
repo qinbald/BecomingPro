@@ -154,3 +154,26 @@ Bukti screenshot aktual hasil Playwright (`test-results/production/mvp-journey-T
 - [Dashboard Mobile 390px](../test-results/production/mvp-journey-T13-T14-perjal-c5b7f-onsif-dan-screenshot-aktual/08-dashboard-mobile-390.png)
 
 Seluruh acceptance criteria MVP (`P01`–`P08` dan `T01`–`T14`) telah lulus pada pengujian terisolasi dengan `0` page error, `0` request eksternal, kontras AA ≥ 4.5:1 (tema gelap & terang), navigasi keyboard, dialog konfirmasi, serta responsivitas mobile 390px bebas overflow di seluruh halaman.
+
+## Content Batch 01 — Gate 1
+
+Basis repo `main@c2a12e0` di `D:\Data Engineer\ILUSTRASI\JaringanKomputer`. Handover, panduan, dan JSON ditemukan di folder ekstraksi paket lalu disalin ke jalur yang disebut handover. UI dan kontrak MVP yang ada tetap digunakan.
+
+Dry-run read-only pada `data/netpath.db` menghasilkan 11 `ELIGIBLE`, 0 `ALREADY_APPLIED`, 0 `CONFLICT`, dan 0 `SKIP`. Sebelas target berstatus aktif dan berversi 1. Database berisi 90 topik dengan 10 `READY` dan 80 `OUTLINE`. Proyeksinya 21 `READY` dan 69 `OUTLINE` dengan 226.830 byte metadata dari batas 12.582.912 byte.
+
+- Digest paket tervalidasi `239f14840a66cd9821f3d7f4bdb47dedff07f2348d10f7efb725540e5bf341c5`
+- Digest rencana personal `693d00fb8f172111e9c80feccbe65d4f7c73c5792529b11f2441baa6e3f9f24c`
+- Perintah `pnpm.cmd content:dry-run content/updates/netpath-fundamentals-batch-01.json`
+
+Apply pada fixture seed baru menghasilkan 21 `READY` dan 69 `OUTLINE`. Fixture upgrade Phase 0 menghasilkan 20 `READY` dan 70 `OUTLINE`. Masing-masing memperbarui 11 topik, lalu menghasilkan nol perubahan dan nol kenaikan versi pada pengulangan. Uji SQLite membandingkan snapshot sebelum dan sesudah, termasuk progres, catatan, checklist, bookmark, referensi, byte gambar, ilustrasi, preferensi, dan epoch. Uji tambahan meliputi edit pengguna, UUID hilang, slug/induk salah, arsip, versi basi, batas metadata, input berbahaya, dan rollback saat pembaruan kedua dipaksa gagal.
+
+| Perintah | Hasil aktual |
+| --- | --- |
+| `pnpm.cmd lint` | Lulus (0 error, 0 warning). |
+| `pnpm.cmd typecheck` | Lulus. |
+| `pnpm.cmd test` | 71/71 lulus. |
+| `pnpm.cmd test:integration` | 16/16 lulus, termasuk 5 kasus Batch 01 (fixture fresh & legacy, konflik/arsip/rollback, validasi/kuota, dan uji CLI `scripts/content-apply.ts` pada DB terisolasi dengan backup tervalidasi). |
+| `pnpm.cmd build` | Lulus pada Next.js Webpack produksi (8 halaman + 23 rute API). |
+| `pnpm.cmd test:e2e` | 8/8 lulus penuh dalam satu eksekusi di build produksi & headless Edge (`backup`, `capture`, `content-batch`, `foundation` ×2, `learning`, `mvp-journey` T13/T14, dan `practice` termasuk perbaikan hidrasi SSR `SafeInternalImage`). |
+
+Apply personal menunggu persetujuan Gate 1. Setelah disetujui, jalankan `pnpm.cmd content:apply content/updates/netpath-fundamentals-batch-01.json --plan-digest 693d00fb8f172111e9c80feccbe65d4f7c73c5792529b11f2441baa6e3f9f24c` (dengan aplikasi berhenti) yang otomatis mengekspor & memvalidasi cadangan Phase 1D ke `data/recovery/netpath-backup-fundamentals-batch-01-<UTC>-<id8>.json` sebelum transaksi atomik. Database personal baru dibuka read-only dalam tahap ini. Praktik Packet Tracer dan Wireshark tidak dijalankan.

@@ -24,3 +24,4 @@ Integrasi UI/UX Final MVP telah selesai untuk seluruh 8 rute halaman (`/` Dashbo
 | 1C | P06 self-check, IPv4 Subnet Lab, dan Packet Journey (domain logic + UI) | Verified |
 | 1D | P08 settings, storage usage, portable JSON export/preview/restore & recovery (backend + UI) | Verified |
 | MVP Release | Integrasi penuh P01–P08 & T01–T14 (desktop 1440px, mobile 390px, aksesibilitas, round-trip terisolasi) | Verified — siap review akhir pemilik |
+| Content Batch 01 | Networking Fundamentals, 11 topik existing | Gate 1 — persetujuan sebelum apply personal |

@@ -1,0 +1,546 @@
+{
+  "format": "netpath-content-update",
+  "version": 1,
+  "batchId": "fundamentals-batch-01",
+  "researchDate": "2026-12-30",
+  "purpose": "Melengkapi 11 OUTLINE pada tiga modul fondasi. Bukan backup, bukan seed otomatis.",
+  "updates": [
+    {
+      "topicId": "db5da97e-d2d4-5f9b-a0fd-49b138e64f07",
+      "moduleId": "83010c15-890c-4f40-aebc-32f5e89e9cee",
+      "topicSlug": "lan-wan-wlan",
+      "title": "LAN, WAN dan WLAN",
+      "expected": {
+        "summary": "Menjelaskan cakupan jaringan lokal, wide area, dan jaringan nirkabel.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMenjelaskan cakupan jaringan lokal, wide area, dan jaringan nirkabel.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [Cisco Networking Academy — Networking Basics](https://www.netacad.com/courses/networking-basics)\n- [Cisco Learning Network — CCNA v2.0 (cakupan kompetensi)](https://learningnetwork.cisco.com/s/ccna-v2-exam-topics)\n- [Cisco Networking Academy — Getting Started with Cisco Packet Tracer](https://www.netacad.com/courses/getting-started-cisco-packet-tracer)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Membedakan cakupan LAN/WAN, akses WLAN, serta peran gateway dalam jaringan kantor.",
+        "prerequisiteText": "Perangkat dan topologi jaringan.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Membedakan LAN, WLAN dan WAN dengan melihat cakupan dan fungsi, bukan jenis kabel saja.\n- Menjelaskan mengapa Wi-Fi terhubung tidak selalu berarti internet tersedia.\n- Membaca topologi sebuah kantor dengan dua lokasi.\n\n## Konsep\nBayangkan satu sekolah memiliki laboratorium, ruang guru dan kantor. Perangkat di satu lokasi bertukar data melalui jaringan lokal (Local Area Network/LAN). Wi-Fi adalah salah satu cara menghubungkan perangkat secara nirkabel ke jaringan lokal (Wireless LAN/WLAN). Wide Area Network (WAN) menghubungkan jaringan atau pengguna yang berjauhan, misalnya kampus A dan B melalui layanan operator. Internet adalah jaringan antarsistem yang luas; WAN perusahaan juga bisa bersifat privat dan tidak harus internet publik.\n\n| Istilah | Fokus | Contoh |\n|---|---|---|\n| LAN | Lokasi terbatas; akses lokal | PC dan printer kantor |\n| WLAN | Akses LAN lewat radio Wi-Fi | Laptop ke access point |\n| WAN | Antar lokasi atau jaringan | Kantor pusat ke cabang |\n| VLAN | Segmentasi logis Layer 2 | VLAN staf dan tamu di satu switch |\n\nLAN bukan sinonim subnet; satu lokasi dapat memiliki banyak VLAN dan subnet. WLAN juga bukan sinonim internet; access point (AP) menyediakan akses radio dan biasanya menjembatani trafik ke jaringan kabel. Router menghubungkan jaringan IP. Perangkat rumahan sering menggabungkan AP, switch, router dan firewall.\n\n## Cara kerja\n1. Laptop mengasosiasikan diri ke AP dan melewati mekanisme akses jaringan yang berlaku.\n2. Laptop memperoleh atau memiliki konfigurasi IP, prefix, serta rute; alamat tetangga lokal diselesaikan bila diperlukan.\n3. Untuk server di subnet lokal yang sama, trafik dapat tetap berada dalam jaringan Layer 2.\n4. Untuk server di subnet lain, host memilih next hop berdasarkan tabel routing. Router LAN memutuskan jalur selanjutnya menuju WAN jika rute tersebut sesuai.\n5. Bila WAN terputus tetapi LAN tetap aktif, trafik lokal masih mungkin berfungsi. Layanan yang bergantung WAN tetap gagal.\n\n## Ilustrasi\n~~~text\nKantor A                           Kantor B\nLaptop ))) AP ── SW-A ── R-A ═ WAN ═ R-B ── SW-B ── Server B\nPC A ────────────┘\nPrinter ─────────┘\n  LAN A                              LAN B\n~~~\nGaris biasa adalah koneksi lokal, tanda gelombang akses Wi-Fi, garis ganda sambungan WAN konseptual; WAN tidak berarti satu kabel langsung.\n\n## Contoh\nKantor A memakai 192.168.10.0/24, kantor B memakai 192.168.20.0/24. PC A dapat mencetak ke printer pada LAN A walaupun koneksi antar kantor putus, selama printer dan jaringan lokal bekerja. Sebaliknya, akses Server B memerlukan jalur pergi dan kembali antar-subnet. Jika Wi-Fi tersambung namun web gagal, cek IP, gateway, DNS, dan aplikasi secara terpisah.\n\n## Kesalahan umum\n- Menganggap jumlah perangkat menentukan LAN atau WAN.\n- Menganggap internet mati pasti menyebabkan semua layanan lokal mati.\n- Menyamakan SSID (nama jaringan Wi-Fi) dengan VLAN atau subnet; satu SSID dapat dipetakan ke VLAN, tetapi bukan identik.\n- Menganggap semua perangkat di satu kantor pasti satu broadcast domain.\n\n## Latihan\n1. Tanpa mengubah konfigurasi komputer Windows, jalankan `ipconfig /all` dan identifikasi adapter, IP, mask dan gateway aktif. Jangan menyalin alamat pribadi ke ruang publik.\n2. Gambar dua kantor, masing-masing dua host, switch dan router. Tandai link lokal, radio (opsional), serta WAN; jelaskan trafik mana yang perlu routing.\n3. Di Packet Tracer (opsional), buat dua PC dan satu switch dengan IP 192.168.10.10/24 dan .20/24. Tanpa router dan tanpa default gateway, uji ping antar-PC. Hasil yang diharapkan: jika kabel/link dan IP benar, komunikasi lokal berhasil. Catat observasi, bukan hasil yang diasumsikan.\n4. Bukti kompetensi: jelaskan perbedaan masalah Wi-Fi, LAN dan WAN dalam tiga skenario; lanjutkan ke media dan topologi.\n\n## Sumber\n- [Cisco — LAN](https://www.cisco.com/site/us/en/learn/topics/networking/what-is-a-lan-local-area-network.html) — cakupan dan komponen LAN\n- [Cisco — Computer Networking](https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html) — LAN, WAN, jenis jaringan\n- [Cisco — Campus LAN/WLAN Design](https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-campus-lan-wlan-design-guide.html) — contoh infrastruktur kampus\n- [Microsoft Learn — ipconfig](https://learn.microsoft.com/en-gb/windows-server/administration/windows-commands/ipconfig) — perintah inspeksi IP Windows\n- [Cisco Networking Academy — Getting Started with Packet Tracer](https://www.netacad.com/courses/getting-started-cisco-packet-tracer/1000) — latihan simulasi",
+        "selfChecksJson": "[{\"question\":\"Apakah WLAN yang terhubung menjamin internet?\",\"answer\":\"Tidak. Asosiasi Wi-Fi hanya menunjukkan akses radio; IP/routing, DNS, WAN dan layanan tujuan masih bisa bermasalah.\"},{\"question\":\"Apa yang masih mungkin berfungsi saat WAN antar dua kantor putus?\",\"answer\":\"Layanan di LAN yang sama, seperti printer lokal, selama tidak memiliki ketergantungan pada WAN.\"},{\"question\":\"Apakah VLAN sama dengan LAN fisik?\",\"answer\":\"Tidak. VLAN adalah segmentasi logis Layer 2; satu switch atau LAN fisik dapat memuat beberapa VLAN.\"}]"
+      },
+      "sources": [
+        {
+          "title": "Cisco — LAN",
+          "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-a-lan-local-area-network.html",
+          "purpose": "cakupan dan komponen LAN"
+        },
+        {
+          "title": "Cisco — Computer Networking",
+          "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+          "purpose": "LAN, WAN, jenis jaringan"
+        },
+        {
+          "title": "Cisco — Campus LAN/WLAN Design",
+          "url": "https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-campus-lan-wlan-design-guide.html",
+          "purpose": "contoh infrastruktur kampus"
+        },
+        {
+          "title": "Microsoft Learn — ipconfig",
+          "url": "https://learn.microsoft.com/en-gb/windows-server/administration/windows-commands/ipconfig",
+          "purpose": "perintah inspeksi IP Windows"
+        },
+        {
+          "title": "Cisco Networking Academy — Getting Started with Packet Tracer",
+          "url": "https://www.netacad.com/courses/getting-started-cisco-packet-tracer/1000",
+          "purpose": "latihan simulasi"
+        }
+      ],
+      "visualBrief": {
+        "title": "Dua kantor, WLAN, LAN dan WAN",
+        "alt": "Laptop lewat AP ke switch kantor A; router A dan router B tersambung WAN; server di LAN B.",
+        "notes": "Bedakan cakupan dan media; sorot link WAN putus, jalur PC–printer tetap lokal."
+      }
+    },
+    {
+      "topicId": "ee181b06-255f-5e7b-8ec9-cf7f93d869db",
+      "moduleId": "83010c15-890c-4f40-aebc-32f5e89e9cee",
+      "topicSlug": "media-dan-ethernet",
+      "title": "Media transmisi dan Ethernet",
+      "expected": {
+        "summary": "Memilih media tembaga atau fiber sesuai kebutuhan dan menjelaskan peran Ethernet.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMemilih media tembaga atau fiber sesuai kebutuhan dan menjelaskan peran Ethernet.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [Cisco Networking Academy — Networking Basics](https://www.netacad.com/courses/networking-basics)\n- [Cisco Learning Network — CCNA v2.0 (cakupan kompetensi)](https://learningnetwork.cisco.com/s/ccna-v2-exam-topics)\n- [Cisco Networking Academy — Getting Started with Cisco Packet Tracer](https://www.netacad.com/courses/getting-started-cisco-packet-tracer)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Memahami sinyal tembaga/fiber, frame Ethernet, speed/duplex, serta pemeriksaan link.",
+        "prerequisiteText": "LAN, WAN dan WLAN; perangkat jaringan.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Memilih media dan transceiver sesuai jarak, kecepatan, lingkungan, dan spesifikasi perangkat.\n- Menjelaskan hubungan sinyal, bit, frame dan MTU.\n- Membedakan kerusakan Layer 1 dan gejala Layer 2.\n\n## Konsep\nMedia transmisi membawa sinyal, sedangkan Ethernet adalah keluarga teknologi yang menentukan antara lain aturan link dan frame. Tembaga twisted pair membawa sinyal listrik. Fiber membawa cahaya; single-mode dan multimode memiliki karakteristik yang berbeda. Radio digunakan Wi-Fi, bukan Ethernet kabel. Kecepatan link bergantung standar dan perangkat di kedua ujung, bukan warna kabel atau bentuk konektor saja.\n\n| Pilihan | Contoh penggunaan | Pertimbangan |\n|---|---|---|\n| Twisted pair Cat5e/Cat6 | PC ke switch | Standar link, panjang kanal, kualitas terminasi, EMI |\n| Multimode fiber | Link antarruang/rack | Jenis fiber, jarak modul, wavelength dan konektor |\n| Single-mode fiber | Link antar gedung atau jarak jauh | Optical budget dan spesifikasi transceiver |\n| Wi-Fi | Perangkat bergerak | Interferensi, cakupan, airtime |\n\nSebagai contoh khusus, 1000BASE-T dapat beroperasi hingga kanal 100 m sesuai persyaratan media. Ini bukan batas universal semua Ethernet. SFP/SFP+ adalah format modul pada perangkat tertentu; kecocokan speed, standar optik, tipe fiber, konektor, dan dukungan port perlu diperiksa di datasheet. Hindari melihat ujung fiber aktif.\n\n## Cara kerja\n1. NIC dan port switch membentuk link yang kompatibel, termasuk negosiasi speed/duplex bila didukung.\n2. Frame Ethernet mengandung MAC tujuan, MAC sumber, tipe/panjang, payload dan FCS; tag VLAN dapat ada. Preamble dan inter-frame gap terkait transmisi di media.\n3. FCS membantu mendeteksi kesalahan frame. Frame rusak biasanya dibuang; FCS tidak memperbaiki isi.\n4. Pada switched full-duplex Ethernet, kedua ujung dapat mengirim sekaligus. Collision/CSMA-CD relevan pada konteks Ethernet shared half-duplex lama, bukan mekanisme normal link full-duplex.\n5. MTU IP mengatur ukuran paket IP yang dapat dibawa tanpa fragmentasi pada suatu link. Ethernet dengan MTU IP 1500 lazim; frame total lebih besar karena header/trailer.\n\n## Ilustrasi\n~~~text\nNIC PC ═══ twisted pair ═══ Switch ═══ fiber + transceiver ═══ Switch\n                       satu link           link lain\nFrame (tanpa tag): [Dst MAC][Src MAC][Type][Payload][FCS]\n                      header             IP dll.   trailer\n~~~\n\n## Contoh\nPC dengan NIC 1 Gbps, kabel sesuai dan port switch 1 Gbps idealnya dapat menegosiasi 1 Gbps. Jika hanya tercatat 100 Mbps, cek dukungan kedua port, kondisi kabel/pasangan, dan konfigurasi negosiasi. Jangan menyimpulkan kabel rusak hanya dari satu gejala. Pada fiber, link tidak hidup bisa disebabkan salah jenis modul/fiber, polaritas, atau level optik; periksa label, spesifikasi dan indikator.\n\n## Kesalahan umum\n- Menyamakan 1 Gbps link dengan throughput aplikasi 1 Gbps.\n- Menyalin batas jarak satu optical module ke semua fiber.\n- Memaksa speed/duplex tanpa memeriksa konfigurasi ujung lain.\n- Menganggap MTU 1500 berarti seluruh frame selalu tepat 1500 byte.\n\n## Latihan\n1. Jalankan PowerShell `Get-NetAdapter | Format-Table Name, Status, LinkSpeed`. Catat adapter aktif dan kecepatan link yang dilaporkan, bukan hasil speedtest.\n2. Buat daftar inventaris hipotetis: pengguna berjarak 25 m dari switch, sambungan antargedung 300 m, laptop bergerak. Pilih media dan alasan, lalu periksa spesifikasi perangkat sebelum menentukan transceiver.\n3. Opsional pada Packet Tracer: hubungkan dua host dengan switch; inspeksi indikator link dan, pada switch model yang mendukung CLI, `show interfaces`. Pahami bahwa simulator tidak mengukur optical budget atau kualitas kabel nyata.\n4. Bukti: tabel tiga pilihan media, dua kemungkinan penyebab link down, dan satu cara memverifikasi masing-masing tanpa mengubah jaringan produksi.\n\n## Sumber\n- [Cisco — Ethernet](https://www.cisco.com/c/en/us/tech/lan-switching/ethernet/index.html) — keluarga Ethernet dan speed/duplex\n- [Cisco — Cables and Connectors](https://www.cisco.com/c/en/us/td/docs/switches/lan/cisco_ie3000/hardware/installation/guide/IE3000HIG/HIGCABLE.html) — contoh spesifikasi media, bukan batas universal\n- [Microsoft Learn — Get-NetAdapter](https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter) — inspeksi link\n- [Cisco Networking Academy — Getting Started with Packet Tracer](https://www.netacad.com/courses/getting-started-cisco-packet-tracer/1000) — latihan simulasi",
+        "selfChecksJson": "[{\"question\":\"Mengapa label SFP saja tidak cukup untuk memilih transceiver?\",\"answer\":\"SFP hanya format tertentu; speed, standar optik, wavelength, fiber, konektor dan dukungan perangkat harus cocok.\"},{\"question\":\"Apa beda link speed dan throughput?\",\"answer\":\"Link speed adalah laju nominal link; throughput yang terukur dipengaruhi overhead, bottleneck, dan trafik.\"},{\"question\":\"Apakah collision normal pada switched full-duplex Ethernet?\",\"answer\":\"Tidak; collision terutama terkait shared half-duplex Ethernet. Periksa konfigurasi dan counter bila ada gejala.\"}]"
+      },
+      "sources": [
+        {
+          "title": "Cisco — Ethernet",
+          "url": "https://www.cisco.com/c/en/us/tech/lan-switching/ethernet/index.html",
+          "purpose": "keluarga Ethernet dan speed/duplex"
+        },
+        {
+          "title": "Cisco — Cables and Connectors",
+          "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/cisco_ie3000/hardware/installation/guide/IE3000HIG/HIGCABLE.html",
+          "purpose": "contoh spesifikasi media, bukan batas universal"
+        },
+        {
+          "title": "Microsoft Learn — Get-NetAdapter",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter",
+          "purpose": "inspeksi link"
+        },
+        {
+          "title": "Cisco Networking Academy — Getting Started with Packet Tracer",
+          "url": "https://www.netacad.com/courses/getting-started-cisco-packet-tracer/1000",
+          "purpose": "latihan simulasi"
+        }
+      ],
+      "visualBrief": {
+        "title": "Tembaga, fiber dan frame Ethernet",
+        "alt": "PC ke switch lewat tembaga; dua switch lewat fiber; frame terpisah header, payload dan FCS.",
+        "notes": "Gunakan label media dan konektor secara umum, jangan menyerupakan kabel fiber dengan RJ45."
+      }
+    },
+    {
+      "topicId": "4accef7c-2a37-53a1-a323-bb081dae4faa",
+      "moduleId": "83010c15-890c-4f40-aebc-32f5e89e9cee",
+      "topicSlug": "bandwidth-latency",
+      "title": "Bandwidth, throughput, latency, jitter dan packet loss",
+      "expected": {
+        "summary": "Membedakan kapasitas link, laju efektif, keterlambatan, variasi dan kehilangan paket.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMembedakan kapasitas link, laju efektif, keterlambatan, variasi dan kehilangan paket.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [Cisco Networking Academy — Networking Basics](https://www.netacad.com/courses/networking-basics)\n- [Cisco Learning Network — CCNA v2.0 (cakupan kompetensi)](https://learningnetwork.cisco.com/s/ccna-v2-exam-topics)\n- [Cisco Networking Academy — Getting Started with Cisco Packet Tracer](https://www.netacad.com/courses/getting-started-cisco-packet-tracer)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Menghitung dan membedakan bandwidth, throughput, goodput, RTT, variasi delay dan loss.",
+        "prerequisiteText": "Media transmisi dan Ethernet.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Menjelaskan lima metrik performa dan perbedaan bit/byte.\n- Menghitung throughput serta rasio paket hilang secara sederhana.\n- Membaca hasil pengukuran tanpa menarik kesimpulan yang berlebihan.\n\n## Konsep\nBayangkan jalan tol: jumlah lajur menyerupai kapasitas, waktu perjalanan menyerupai delay, kendaraan tiba per detik menyerupai throughput, perubahan waktu tiba menyerupai jitter. Analogi berhenti di sini; jaringan mentransmisikan bit dan paket, bukan kendaraan.\n\n| Metrik | Arti praktis | Satuan |\n|---|---|---|\n| Bandwidth/kapasitas | Laju data maksimum yang disediakan suatu link | bit/s |\n| Throughput | Laju data yang berhasil ditransfer, definisikan layer pengukurannya | bit/s |\n| Goodput | Laju payload berguna aplikasi, tidak menghitung overhead atau retransmisi | bit/s |\n| Latency | Delay satu arah; ping umumnya memberi round-trip time (RTT) | ms |\n| Jitter | Variasi delay antar paket; metode pengukuran harus disebut | ms |\n| Packet loss | Fraksi paket uji tidak diterima pada batas pengamatan | % |\n\nDelay terdiri dari waktu transmisi (ukuran bit dibagi laju link), propagasi sinyal, pemrosesan dan antrean. Bottleneck adalah komponen dengan kapasitas efektif paling membatasi aliran. RTT tidak otomatis dapat dibagi dua untuk memperoleh delay satu arah karena jalur pergi dan pulang bisa berbeda.\n\n## Cara kerja\n1. Tentukan jalur, ukuran data, waktu uji, satuan serta protokol.\n2. Throughput = jumlah bit yang berhasil ditransfer / detik pengamatan.\n3. Rasio loss = (jumlah dikirim - jumlah diterima unik) / jumlah dikirim × 100%, dengan batas waktu uji yang jelas.\n4. Catat RTT minimum, rata-rata, maksimum serta pola variasinya. Selisih RTT berurutan adalah ilustrasi variasi RTT, bukan otomatis metrik jitter satu arah terstandardisasi.\n5. Bandingkan beberapa pengukuran; pisahkan bottleneck kapasitas dari antrean, gangguan media, dan beban server.\n\n## Ilustrasi\n~~~text\nHost A ── 1000 Mb/s ── Router ── 100 Mb/s ── Host B\n                                  ^ bottleneck ilustratif\nRTT pengamatan (ms): 10, 11, 35, 12, 11\n                       ^ satu lonjakan delay\n~~~\n\n## Contoh\nFile 100 MB desimal mempunyai 800 Mb data. Jika goodput 80 Mb/s, waktu ideal transfer payload = 10 detik. Link 100 Mb/s memiliki batas teoritis 12,5 MB/s sebelum overhead. Pada 100 echo request dengan 3 tidak dibalas, loss teramati untuk probe itu adalah 3%. Ping 10 ms dan ping 80 ms dapat muncul meskipun kapasitas link sama. Panggilan suara terutama sensitif terhadap variasi timing dan loss; unduh file lebih banyak dipengaruhi goodput dan retransmisi.\n\n## Kesalahan umum\n- Menyamakan Mb/s dengan MB/s (8 bit = 1 byte).\n- Menganggap RTT tinggi selalu berarti bandwidth rendah.\n- Menilai seluruh jaringan dari empat ping.\n- Menganggap ICMP loss sama persis dengan loss trafik aplikasi — ICMP bisa dibatasi atau diprioritaskan berbeda.\n\n## Latihan\n1. Pada jaringan milik sendiri/yang diizinkan, jalankan `ping -n 20 <IP-gateway-lokal>` dengan mengganti tanda placeholder memakai IP gateway yang ditemukan dari ipconfig. Jika ICMP tidak direspons, catat keterbatasannya; jangan mengubah firewall.\n2. Catat jumlah dikirim/diterima, RTT min/rata-rata/maks. Hitung rasio loss dan jelaskan bahwa ping bukan uji bandwidth.\n3. Latihan kertas: 50 MB selesai 8 detik. Goodput = 50×8/8 = 50 Mb/s. Tentukan waktu ideal untuk 120 MB pada 60 Mb/s (16 detik).\n4. Bukti: tabel minimal tiga metrik dan satu hipotesis penyebab, disertai uji lanjutan. Jangan menghasilkan trafik beban pada jaringan pihak lain.\n\n## Sumber\n- [IETF RFC 2681 — Round-trip Delay](https://www.rfc-editor.org/info/rfc2681/) — definisi round-trip delay\n- [IETF RFC 7680 — One-Way Loss](https://www.rfc-editor.org/rfc/inline-errata/rfc7680.html) — pengukuran loss dengan threshold\n- [IETF RFC 9065 — Network Operations](https://www.rfc-editor.org/rfc/rfc9065.html) — implikasi variasi delay dan loss pada aplikasi\n- [Microsoft Learn — ping](https://learn.microsoft.com/id-id/windows-server/administration/windows-commands/ping) — pengujian ICMP Windows",
+        "selfChecksJson": "[{\"question\":\"Apakah upgrade 100 ke 1000 Mb/s selalu menurunkan RTT sepuluh kali?\",\"answer\":\"Tidak. Delay propagasi, pemrosesan, antrean dan jalur tidak otomatis berubah sebanding.\"},{\"question\":\"Transfer payload 200 MB desimal dengan goodput 100 Mb/s membutuhkan berapa detik ideal?\",\"answer\":\"200×8/100 = 16 detik, tanpa perubahan goodput atau overhead tambahan.\"},{\"question\":\"Jika 2 dari 50 ping tidak dibalas, apa yang dapat disimpulkan?\",\"answer\":\"Loss probe teramati 4%; belum membuktikan semua trafik aplikasi mengalami loss yang sama.\"}]"
+      },
+      "sources": [
+        {
+          "title": "IETF RFC 2681 — Round-trip Delay",
+          "url": "https://www.rfc-editor.org/info/rfc2681/",
+          "purpose": "definisi round-trip delay"
+        },
+        {
+          "title": "IETF RFC 7680 — One-Way Loss",
+          "url": "https://www.rfc-editor.org/rfc/inline-errata/rfc7680.html",
+          "purpose": "pengukuran loss dengan threshold"
+        },
+        {
+          "title": "IETF RFC 9065 — Network Operations",
+          "url": "https://www.rfc-editor.org/rfc/rfc9065.html",
+          "purpose": "implikasi variasi delay dan loss pada aplikasi"
+        },
+        {
+          "title": "Microsoft Learn — ping",
+          "url": "https://learn.microsoft.com/id-id/windows-server/administration/windows-commands/ping",
+          "purpose": "pengujian ICMP Windows"
+        }
+      ],
+      "visualBrief": {
+        "title": "Kapasitas tidak sama dengan delay",
+        "alt": "Jalur link 1000 Mbps dan 100 Mbps; contoh RTT dengan satu lonjakan.",
+        "notes": "Gambar bottleneck dan grafik titik RTT berlabel satuan; beri label nilai hipotetis."
+      }
+    },
+    {
+      "topicId": "157ec15b-522e-51e1-b8fc-bdf3acac5830",
+      "moduleId": "83010c15-890c-4f40-aebc-32f5e89e9cee",
+      "topicSlug": "fisik-dan-logis",
+      "title": "Topologi fisik dan logis",
+      "expected": {
+        "summary": "Menggambar hubungan perangkat dan aliran komunikasi secara terpisah.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMenggambar hubungan perangkat dan aliran komunikasi secara terpisah.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [Cisco Networking Academy — Networking Basics](https://www.netacad.com/courses/networking-basics)\n- [Cisco Learning Network — CCNA v2.0 (cakupan kompetensi)](https://learningnetwork.cisco.com/s/ccna-v2-exam-topics)\n- [Cisco Networking Academy — Getting Started with Cisco Packet Tracer](https://www.netacad.com/courses/getting-started-cisco-packet-tracer)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Membaca topologi fisik dan logis, failure domain serta segmentasi.",
+        "prerequisiteText": "Perangkat jaringan; LAN/WAN; media Ethernet.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Membuat diagram fisik dan logis yang menjawab pertanyaan berbeda.\n- Mengenali star, ring, tree dan mesh serta trade-off redundansi.\n- Menjelaskan efek kegagalan sebuah link atau perangkat tanpa asumsi.\n\n## Konsep\nTopologi fisik menggambarkan sambungan yang benar-benar ada: port, kabel, perangkat dan radio. Topologi logis menggambarkan kelompok Layer 2, prefix IP, rute, atau jalur forwarding. Keduanya harus konsisten. Satu kabel trunk dapat membawa beberapa VLAN; sebaliknya satu VLAN dapat melintasi beberapa switch. Trunk akan dibahas pada modul Switching.\n\n| Bentuk fisik | Sifat | Risiko/trade-off |\n|---|---|---|\n| Star | Endpoint terhubung ke pusat | Pusat dapat menjadi titik kegagalan tunggal |\n| Tree/hierarkis | Cabang akses dan agregasi | Kegagalan uplink dapat berdampak ke satu cabang |\n| Ring | Link membentuk lingkaran | Perlu mekanisme kontrol loop/failover |\n| Mesh | Beberapa jalur antar node | Infrastruktur lebih rumit; perlu kontrol jalur |\n\nRedundansi fisik tidak sama dengan high availability; jalur cadangan harus benar-benar dapat digunakan, daya dan fault domain harus diperhatikan. Pada Ethernet Layer 2, loop tanpa perlindungan dapat menyebabkan broadcast storm dan MAC flapping; STP/RSTP membangun topologi forwarding bebas loop dalam konteks yang sesuai. Jangan menghubungkan kabel redundan pada jaringan produksi sebagai percobaan.\n\n## Cara kerja\n1. Inventaris perangkat dan port, lalu gambarkan link fisik lengkap.\n2. Tandai link access/trunk bila diketahui dari konfigurasi, bukan dari warna kabel.\n3. Tandai VLAN, subnet, gateway dan hubungan routing pada diagram logis.\n4. Pilih satu alur komunikasi; telusuri jalur fisik yang mendukung alur logis.\n5. Analisis kegagalan link tertentu, kemudian cek apakah jalur alternatif memang tersedia dan diizinkan.\n\n## Ilustrasi\n~~~text\nFisik:\nPC A ── SW1 ── SW2 ── PC B\nPC C ──┘     └── Router (trunk konseptual)\n\nLogis (konfigurasi contoh):\nVLAN 10: PC A - PC B | 192.168.10.0/24\nVLAN 20: PC C        | 192.168.20.0/24\nRouting VLAN 10 ↔ VLAN 20 lewat router\n~~~\nIlustrasi mengasumsikan SW1–SW2 dan hubungan ke router dikonfigurasi membawa VLAN yang relevan; diagram fisik saja tidak membuktikan konfigurasi tersebut.\n\n## Contoh\nDi kantor, dua PC terhubung ke switch yang sama, tetapi satu port berada di VLAN 10 dan yang lain VLAN 20. Link fisik keduanya hidup. Mereka tidak berada dalam satu broadcast domain; komunikasi antar VLAN membutuhkan routing dan kebijakan yang mengizinkan. Diagram logis menjelaskan mengapa kabel yang tersambung tidak berarti semua host dapat berkomunikasi.\n\n## Kesalahan umum\n- Menggambar jaringan logis seolah seluruh garis adalah kabel nyata.\n- Menganggap redundansi berarti setiap jalur dipakai simultan.\n- Menyamakan VLAN dengan prefix IP secara mutlak; satu VLAN biasanya dipetakan ke satu subnet dalam desain awal, tetapi konsepnya berbeda.\n- Menghapus link dari diagram karena tidak aktif forwarding; link fisik tetap ada.\n\n## Latihan\n1. Gambar star kecil dengan dua switch dan empat PC. Beri label port, perangkat dan media.\n2. Buat diagram logis hipotetis VLAN 10 dan 20 dengan dua prefix berbeda. Tandai bahwa routing dibutuhkan untuk komunikasi antar VLAN.\n3. Simulasikan putus satu uplink pada gambar kertas. Sebutkan host terdampak dan alasan. Jika ingin redundansi, gambarkan jalur alternatif tanpa menghubungkan kabel sungguhan.\n4. Bukti: dua diagram dan tabel kegagalan. Pada materi switching nanti verifikasi VLAN dan STP secara langsung di Packet Tracer.\n\n## Sumber\n- [Cisco — Network Topology](https://www.cisco.com/site/us/en/learn/topics/networking/what-is-network-topology.html) — topologi fisik dan logis\n- [Cisco — Campus LAN/WLAN Design](https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-campus-lan-wlan-design-guide.html) — contoh infrastruktur kampus\n- [Cisco Networking Academy — Getting Started with Packet Tracer](https://www.netacad.com/courses/getting-started-cisco-packet-tracer/1000) — latihan simulasi",
+        "selfChecksJson": "[{\"question\":\"Apakah dua PC pada switch fisik yang sama pasti satu VLAN?\",\"answer\":\"Tidak. Keanggotaan VLAN bergantung konfigurasi port dan jaringan.\"},{\"question\":\"Mengapa dua link fisik redundan tidak menjamin semua trafik lancar?\",\"answer\":\"Diperlukan kontrol loop, failover dan konfigurasi forwarding; jalur cadangan juga harus benar-benar tersedia.\"},{\"question\":\"Apa beda isi diagram fisik dengan diagram logis?\",\"answer\":\"Fisik memetakan perangkat/port/link; logis memetakan segmentasi, prefix, gateway dan hubungan forwarding.\"}]"
+      },
+      "sources": [
+        {
+          "title": "Cisco — Network Topology",
+          "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-network-topology.html",
+          "purpose": "topologi fisik dan logis"
+        },
+        {
+          "title": "Cisco — Campus LAN/WLAN Design",
+          "url": "https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-campus-lan-wlan-design-guide.html",
+          "purpose": "contoh infrastruktur kampus"
+        },
+        {
+          "title": "Cisco Networking Academy — Getting Started with Packet Tracer",
+          "url": "https://www.netacad.com/courses/getting-started-cisco-packet-tracer/1000",
+          "purpose": "latihan simulasi"
+        }
+      ],
+      "visualBrief": {
+        "title": "Topologi fisik versus logis",
+        "alt": "Dua switch dengan tiga PC; VLAN 10 dan VLAN 20 sebagai kelompok logis pada infrastruktur fisik yang sama.",
+        "notes": "Dua panel, bukan menambahkan garis fisik palsu. Beri label asumsi trunk."
+      }
+    },
+    {
+      "topicId": "f384fa73-3ef0-515a-935b-2ff99a2e997f",
+      "moduleId": "d13dfee0-db92-5393-99c9-ea815ba1538d",
+      "topicSlug": "port-dan-socket",
+      "title": "Port dan socket",
+      "expected": {
+        "summary": "Mengidentifikasi endpoint transport menggunakan alamat IP, port dan protokol.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMengidentifikasi endpoint transport menggunakan alamat IP, port dan protokol.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [Cisco Networking Academy — Networking Basics](https://www.netacad.com/courses/networking-basics)\n- [IETF — RFC 826: ARP](https://www.rfc-editor.org/info/rfc826/)\n- [IETF — RFC 1812: persyaratan router IPv4](https://www.rfc-editor.org/info/rfc1812/)\n- [IETF — RFC 9293: TCP](https://www.rfc-editor.org/info/rfc9293/)\n- [IETF — RFC 768: UDP (periksa pembaruan pada halaman RFC)](https://www.rfc-editor.org/info/rfc768/)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Memahami transport port, socket, koneksi TCP, listener dan diagnosis port.",
+        "prerequisiteText": "TCP, UDP dan three-way handshake; IPv4 dasar.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Membedakan port transport dari port fisik switch.\n- Menjelaskan endpoint dan 5-tuple aliran TCP/UDP.\n- Membaca informasi koneksi dan listener lokal.\n\n## Konsep\nAlamat IP mengarahkan paket ke interface/host yang sesuai, sedangkan port transport membantu sistem operasi mengarahkan data ke endpoint transport yang benar. TCP dan UDP memiliki field source port dan destination port masing-masing 16 bit (0–65535). TCP 443 dan UDP 443 adalah ruang identitas protokol yang berbeda. Port 0 memiliki penggunaan khusus/reserved, bukan port layanan normal.\n\nIANA mengelompokkan port 0–1023 (system), 1024–49151 (user), dan 49152–65535 (dynamic/private). Sistem operasi dapat memakai rentang ephemeral yang berbeda; jangan menganggap semua client selalu memilih port dalam satu rentang tersebut.\n\nSocket adalah abstraksi komunikasi pada sistem operasi. Sebuah endpoint TCP dapat direpresentasikan oleh IP dan port; sebuah koneksi TCP dibedakan oleh pasangan endpoint sumber dan tujuan. Dalam analisis trafik, 5-tuple mencakup protokol transport, IP sumber, port sumber, IP tujuan dan port tujuan. Listener menerima permintaan baru; TCP memiliki state koneksi. UDP tidak mempunyai three-way handshake TCP.\n\n## Cara kerja\n1. Server membuka socket, mengikat alamat lokal/port dan pada TCP menunggu koneksi.\n2. Client membuka koneksi ke IP/port server; port sumber biasanya dipilih sistem operasi.\n3. Handshake TCP menetapkan parameter koneksi. Banyak client dapat terhubung ke port server yang sama karena endpoint pasangan berbeda.\n4. Sistem operasi mengarahkan segmen masuk ke socket yang relevan, sambil menerapkan kebijakan firewall. Port yang tercatat di jaringan bukan bukti pasti aplikasi tertentu.\n5. Aplikasi yang menerima koneksi dapat tetap gagal pada tahap autentikasi atau protokol aplikasi.\n\n## Ilustrasi\n~~~text\nTCP client A 192.168.10.10:52001 ─┐\n                                 ├── Server 192.168.10.20:443\nTCP client B 192.168.10.11:52001 ─┘\nKeduanya berbeda IP sumber; koneksi tidak bentrok.\nUDP :443 dan TCP :443 bukan identitas transport yang sama.\n~~~\n\n## Contoh\nHTTP lazim memakai TCP 80, HTTPS lazim TCP 443, DNS lazim UDP/TCP 53 dan SSH lazim TCP 22. HTTP/3 dapat memakai QUIC di atas UDP, sering pada 443. Layanan dapat dikonfigurasi pada port lain; port tidak membuktikan isi trafik atau enkripsi. Koneksi refused dapat menunjukkan tidak ada listener atau penolakan aktif; timeout dapat terjadi karena filter, jalur, atau host tidak merespons. Tidak cukup bukti untuk menentukan satu penyebab.\n\n## Kesalahan umum\n- Menyamakan port TCP dengan jack RJ45.\n- Menganggap server hanya dapat melayani satu client per port.\n- Menganggap ping sukses berarti TCP 443 terbuka.\n- Menyamakan daftar port IANA dengan daftar layanan yang pasti sedang berjalan.\n\n## Latihan\n1. Jalankan `netstat -ano` di Windows; identifikasi Local Address, Foreign Address, State dan PID untuk koneksi TCP. Perhatikan perbedaan LISTENING dan ESTABLISHED; UDP tidak menampilkan state koneksi TCP.\n2. Buka NetPath lokal, lalu amati `netstat -ano` untuk alamat loopback dan port aplikasi sesuai konfigurasi. Jangan mencoba port host lain.\n3. Opsional Wireshark pada adapter loopback yang tersedia: filter tampilan `tcp`, periksa source/destination port pada trafik aplikasi lokal yang Anda buat sendiri. Jika tidak ada capture, gunakan netstat dan jelaskan keterbatasan.\n4. Bukti: satu contoh 5-tuple yang telah disamarkan; jelaskan port server dan ephemeral client tanpa mengungkap trafik pribadi.\n\n## Sumber\n- [IETF RFC 9293 — TCP](https://www.rfc-editor.org/rfc/rfc9293.html) — header, port, dan koneksi TCP\n- [IETF RFC 768 — UDP](https://www.rfc-editor.org/info/rfc768/) — field port UDP\n- [IETF RFC 9114 — HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html) — HTTP/3 memakai QUIC\n- [IANA — Port Registry](https://www.iana.org/assignments/service-names-port-numbers?search=http+80) — registri dan kategori port\n- [Microsoft Learn — netstat](https://learn.microsoft.com/id-id/windows-server/administration/windows-commands/netstat) — listener dan koneksi\n- [Wireshark — Display Filters](https://www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection) — inspeksi trafik lokal",
+        "selfChecksJson": "[{\"question\":\"Bolehkah beberapa client memakai port sumber 52001 menuju satu server 443?\",\"answer\":\"Boleh jika koneksi dibedakan oleh pasangan endpoint (misalnya IP sumber berbeda).\"},{\"question\":\"Apakah UDP 53 dan TCP 53 merupakan socket transport yang sama?\",\"answer\":\"Tidak; protokol transport merupakan bagian identitas aliran.\"},{\"question\":\"Ping sukses tetapi aplikasi gagal: apa pemeriksaan berikutnya?\",\"answer\":\"Periksa jalur/protokol transport, listener, port dan kebijakan firewall, kemudian protokol aplikasi; ping sendiri bukan bukti layanan tersedia.\"}]"
+      },
+      "sources": [
+        {
+          "title": "IETF RFC 9293 — TCP",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+          "purpose": "header, port, dan koneksi TCP"
+        },
+        {
+          "title": "IETF RFC 768 — UDP",
+          "url": "https://www.rfc-editor.org/info/rfc768/",
+          "purpose": "field port UDP"
+        },
+        {
+          "title": "IETF RFC 9114 — HTTP/3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9114.html",
+          "purpose": "HTTP/3 memakai QUIC"
+        },
+        {
+          "title": "IANA — Port Registry",
+          "url": "https://www.iana.org/assignments/service-names-port-numbers?search=http+80",
+          "purpose": "registri dan kategori port"
+        },
+        {
+          "title": "Microsoft Learn — netstat",
+          "url": "https://learn.microsoft.com/id-id/windows-server/administration/windows-commands/netstat",
+          "purpose": "listener dan koneksi"
+        },
+        {
+          "title": "Wireshark — Display Filters",
+          "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection",
+          "purpose": "inspeksi trafik lokal"
+        }
+      ],
+      "visualBrief": {
+        "title": "Dua koneksi TCP ke satu listener",
+        "alt": "Dua client IP berbeda dengan port sumber sama menuju server TCP 443.",
+        "notes": "Tampilkan 5-tuple per koneksi; jangan memvisualisasikan port seperti konektor fisik."
+      }
+    },
+    {
+      "topicId": "26d5f858-cd4f-5625-916a-1142845d56aa",
+      "moduleId": "d13dfee0-db92-5393-99c9-ea815ba1538d",
+      "topicSlug": "icmp-dan-mtu",
+      "title": "ICMP, MTU dan batas paket",
+      "expected": {
+        "summary": "Menjelaskan kegunaan ICMP dan dampak batas ukuran frame/paket pada jaringan.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMenjelaskan kegunaan ICMP dan dampak batas ukuran frame/paket pada jaringan.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [Cisco Networking Academy — Networking Basics](https://www.netacad.com/courses/networking-basics)\n- [IETF — RFC 826: ARP](https://www.rfc-editor.org/info/rfc826/)\n- [IETF — RFC 1812: persyaratan router IPv4](https://www.rfc-editor.org/info/rfc1812/)\n- [IETF — RFC 9293: TCP](https://www.rfc-editor.org/info/rfc9293/)\n- [IETF — RFC 768: UDP (periksa pembaruan pada halaman RFC)](https://www.rfc-editor.org/info/rfc768/)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Memahami fungsi ICMP, TTL, ping, traceroute dan path MTU.",
+        "prerequisiteText": "Enkapsulasi; IPv4; TCP dan UDP.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Menjelaskan ping, Time Exceeded dan Destination Unreachable dengan batas interpretasi.\n- Membedakan MTU IP dan TCP MSS.\n- Menjelaskan perbedaan fragmentasi IPv4/IPv6 dan path MTU.\n\n## Konsep\nInternet Control Message Protocol (ICMP) membawa pesan kontrol/error IP, bukan transport TCP/UDP. ICMPv4 dan ICMPv6 memiliki jenis pesan dan peran yang berbeda. Echo Request/Reply lazim dipakai ping untuk mengukur keterjangkauan dan RTT probe. Router IPv4 mengurangi TTL saat forwarding (IPv6 menggunakan Hop Limit); paket yang habis TTL/Hop Limit tidak diteruskan, dan pesan Time Exceeded dapat dikirim sesuai aturan. Traceroute/tracert memanfaatkan batas hop yang dinaikkan bertahap.\n\nMTU (Maximum Transmission Unit) IP adalah ukuran paket IP maksimum yang dapat melintasi satu link tanpa fragmentasi. Path MTU adalah MTU terkecil pada jalur yang digunakan. TCP MSS (Maximum Segment Size) adalah batas payload data TCP, bukan ukuran frame atau paket IP total. Pada IPv4 MTU 1500, header IPv4 minimum 20 byte dan TCP minimum 20 byte, MSS contoh 1460 byte; opsi header dapat mengurangi payload yang muat.\n\n## Cara kerja\n1. Ping mengirim ICMP Echo Request, lalu mengukur waktu hingga Echo Reply apabila ada.\n2. Tracert Windows mengirim probe dengan TTL meningkat. Router yang TTL-nya habis bisa memberi ICMP Time Exceeded. Sebuah hop berbintang bukan bukti pasti putus jalur.\n3. IPv4 router dapat memfragmentasi dalam kondisi yang mengizinkan; jika DF (Don't Fragment) aktif dan paket terlalu besar, router seharusnya membuang paket serta dapat mengirim pesan Fragmentation Needed.\n4. IPv6 router tidak memfragmentasi paket saat forwarding; paket yang terlalu besar dibuang dan pesan ICMPv6 Packet Too Big digunakan oleh pengirim untuk menyesuaikan ukuran. Fragmentasi, bila dilakukan, berasal dari sumber.\n5. Path MTU Discovery atau mekanisme packetization-layer mengurangi ukuran paket yang dikirim ketika jalur tidak dapat membawanya. Pemblokiran semua ICMP dapat mengganggu diagnosis bahkan operasi IPv6/PMTU.\n\n## Ilustrasi\n~~~text\nHost A ── MTU 1500 ── Router ── MTU 1400 ── Host B\n        paket 1500 + DF          tidak muat\n       <── ICMP Fragmentation Needed (IPv4, kondisi DF)\nPath MTU contoh = 1400 byte\n~~~\n\n## Contoh\nPada IPv4 tanpa opsi, ping payload 1472 byte + 8 byte ICMP + 20 byte IPv4 = 1500 byte. Jika path MTU 1400, probe sebesar itu dengan DF tidak dapat lewat tanpa penyesuaian. Ping payload 1372 byte menghasilkan total 1400 byte. Firewall atau filter ICMP dapat menyebabkan timeout walaupun alasan sebenarnya berbeda. Banyak tunnel/VPN menambah overhead sehingga perlu MTU efektif lebih rendah; jangan mengubah konfigurasi tanpa pengetahuan dan izin.\n\n## Kesalahan umum\n- Menyebut ICMP sebagai protokol yang menggunakan port TCP/UDP.\n- Menganggap semua traceroute menampilkan setiap hop secara sempurna.\n- Menganggap MSS sama dengan MTU.\n- Menganggap router IPv6 memfragmentasi paket seperti IPv4.\n- Menganggap ping kecil sukses membuktikan semua paket besar berhasil.\n\n## Latihan\n1. Pada gateway lokal milik sendiri, jalankan `ping -n 4 <IP-gateway>` dan `tracert -d -h 8 <IP-gateway>` (ganti placeholder). Catat respon aktual dan batas interpretasi.\n2. Jika diizinkan gunakan ping IPv4 Windows `ping -4 -n 3 -f -l 1472 <IP-gateway>` dan payload lebih kecil, misalnya 1372. Tujuannya membandingkan ukuran probe, bukan memaksa hasil tertentu. Jangan mengubah MTU, firewall, atau jalur.\n3. Kertas: MTU link 1500, 1420 dan 1500; path MTU = 1420. Dengan header IPv4/TCP minimum, payload TCP yang muat = 1380. Pada IPv6 header dasar 40 dan TCP 20, contoh 1360 jika tanpa extension header.\n4. Bukti: catat hasil dan jelaskan satu sebab alternatif jika ping gagal. Pada jaringan yang membatasi ICMP, cukup gunakan contoh numerik.\n\n## Sumber\n- [IETF RFC 792 — ICMPv4](https://www.rfc-editor.org/info/rfc792/) — pesan ICMP dasar\n- [IETF RFC 1191 — Path MTU Discovery](https://www.rfc-editor.org/info/rfc1191/) — PMTU IPv4\n- [IETF RFC 4443 — ICMPv6](https://www.rfc-editor.org/info/rfc4443/) — Packet Too Big\n- [IETF RFC 8200 — IPv6](https://www.rfc-editor.org/info/rfc8200/) — fragmentasi IPv6\n- [Microsoft Learn — ping](https://learn.microsoft.com/id-id/windows-server/administration/windows-commands/ping) — pengujian ICMP Windows\n- [Microsoft Learn — tracert](https://learn.microsoft.com/windows-server/administration/windows-commands/tracert) — perilaku tracert Windows",
+        "selfChecksJson": "[{\"question\":\"Jika tracert menampilkan bintang di hop kedua namun target membalas, apakah hop kedua memutus forwarding?\",\"answer\":\"Belum tentu. Router dapat meneruskan trafik tetapi tidak mengirim/membalas probe ICMP atau responsnya dibatasi.\"},{\"question\":\"Untuk IPv4 MTU 1500 dan header IPv4/TCP minimum, berapa contoh MSS?\",\"answer\":\"1460 byte, yaitu 1500−20−20; opsi dan overhead lain dapat mengurangi payload efektif.\"},{\"question\":\"Siapa yang dapat melakukan fragmentasi paket IPv6?\",\"answer\":\"Sumber dapat menggunakan Fragment header bila diperlukan; router forwarding IPv6 tidak memfragmentasi dan menggunakan Packet Too Big untuk paket terlalu besar.\"}]"
+      },
+      "sources": [
+        {
+          "title": "IETF RFC 792 — ICMPv4",
+          "url": "https://www.rfc-editor.org/info/rfc792/",
+          "purpose": "pesan ICMP dasar"
+        },
+        {
+          "title": "IETF RFC 1191 — Path MTU Discovery",
+          "url": "https://www.rfc-editor.org/info/rfc1191/",
+          "purpose": "PMTU IPv4"
+        },
+        {
+          "title": "IETF RFC 4443 — ICMPv6",
+          "url": "https://www.rfc-editor.org/info/rfc4443/",
+          "purpose": "Packet Too Big"
+        },
+        {
+          "title": "IETF RFC 8200 — IPv6",
+          "url": "https://www.rfc-editor.org/info/rfc8200/",
+          "purpose": "fragmentasi IPv6"
+        },
+        {
+          "title": "Microsoft Learn — ping",
+          "url": "https://learn.microsoft.com/id-id/windows-server/administration/windows-commands/ping",
+          "purpose": "pengujian ICMP Windows"
+        },
+        {
+          "title": "Microsoft Learn — tracert",
+          "url": "https://learn.microsoft.com/windows-server/administration/windows-commands/tracert",
+          "purpose": "perilaku tracert Windows"
+        }
+      ],
+      "visualBrief": {
+        "title": "Bottleneck ukuran paket dan ICMP",
+        "alt": "Paket berukuran 1500 byte mencapai link MTU 1400; pesan kontrol kembali ke host sumber.",
+        "notes": "Tampilkan ICMP terpisah dari paket yang dibuang; label DF untuk skenario IPv4."
+      }
+    },
+    {
+      "topicId": "650cbd02-6587-55d8-9275-b4ee04aa29e9",
+      "moduleId": "a0e8f98f-9274-5802-813c-6cb2f21b18a8",
+      "topicSlug": "biner-dan-desimal",
+      "title": "Bilangan biner dan desimal",
+      "expected": {
+        "summary": "Mengonversi octet IPv4 antara biner dan desimal.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMengonversi octet IPv4 antara biner dan desimal.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [IETF — RFC 4632: CIDR](https://www.rfc-editor.org/info/rfc4632/)\n- [IETF — RFC 3021: prefix /31 pada link point-to-point](https://www.rfc-editor.org/info/rfc3021/)\n- [IANA — IPv4 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv4-special-registry)\n- [IETF — RFC 4291: IPv6 Addressing Architecture](https://www.rfc-editor.org/info/rfc4291/)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Mengonversi oktet biner, membaca mask CIDR dan operasi AND untuk IP.",
+        "prerequisiteText": "Dasar jaringan; tidak perlu pengalaman pemrograman.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Mengonversi nilai 0–255 antara desimal dan biner 8-bit.\n- Memahami 32 bit IPv4, bobot bit, dan mask kontigu.\n- Menggunakan AND untuk memperoleh prefix jaringan.\n\n## Konsep\nBilangan desimal berbasis 10, biner berbasis 2. Satu bit bernilai 0 atau 1; satu oktet terdiri dari delapan bit. IPv4 memiliki 32 bit, biasa ditulis empat oktet desimal dipisah titik. Biner bukan alamat lain, melainkan representasi angka yang sama.\n\n| Posisi dari kiri | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |\n|---|---|---|---|---|---|---|---|---|\n| Bobot | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |\n\nContoh 10110010 = 128 + 32 + 16 + 2 = 178. Konversi desimal ke biner: mulai dari bobot terbesar; jika sisa cukup, pilih 1 dan kurangi bobot; jika tidak, pilih 0. Misalnya 130 = 128+2, sehingga 10000010.\n\n## Cara kerja\n1. Prefix /p menandakan p bit network mask bernilai satu dari kiri, sisanya nol.\n2. /26 berarti 26 network bits dan 6 host bits: 255.255.255.192.\n3. AND bit per bit menghasilkan 1 hanya bila kedua bit bernilai 1.\n4. Network address = IPv4 AND subnet mask. Sisa host bits menjadi 0.\n5. Jumlah kombinasi host bits 2^(32−p). Dalam subnet konvensional /1–/30, pengurangan dua digunakan untuk network/broadcast (tetap perhatikan alamat khusus). /31 point-to-point dan /32 berbeda.\n\n## Ilustrasi\n~~~text\nIP       11000000.10101000.00000001.10000010   192.168.1.130\nMask     11111111.11111111.11111111.11000000   255.255.255.192\nAND      11000000.10101000.00000001.10000000   192.168.1.128\n                                   ^^------\n                                   /26: 2 network bits di oktet terakhir\n~~~\n\n## Contoh\nBerapakah oktet mask bila tiga bit kiri bernilai 1? 128 + 64 + 32 = 224. Jadi /27 = 255.255.255.224. Blok terakhir berukuran 32 alamat. IP 192.168.5.77/27 berada pada blok .64–.95. Verifikasi: 77 = 01001101 AND 11100000 = 01000000 = 64. Broadcast .95, host konvensional .65–.94. Ini membantu memahami kalkulator, bukan sekadar menghafal tabel.\n\n## Kesalahan umum\n- Menganggap 10 dalam biner berarti sepuluh desimal; nilainya dua.\n- Menulis oktet bernilai 256; maksimum 255.\n- Melakukan AND seperti penjumlahan biasa.\n- Menulis mask dengan 1 yang tidak kontigu, misalnya 255.0.255.0, sebagai mask CIDR valid.\n\n## Latihan\n1. Ubah 45 menjadi biner (00101101) dan 11010010 menjadi desimal (210). Selesaikan tanpa kalkulator terlebih dahulu.\n2. Ubah /20, /28, dan /30 menjadi dotted mask: 255.255.240.0, 255.255.255.240, 255.255.255.252.\n3. Buka IPv4 Subnet Lab NetPath. Masukkan 192.168.5.77/27, lalu bandingkan representasi biner, network address dan broadcast dengan contoh.\n4. Bukti: tunjukkan cara memperoleh network address dengan AND, bukan hanya hasil akhir. Lanjutkan ke IPv4/CIDR dan subnetting.\n\n## Sumber\n- [IETF RFC 4632 — CIDR](https://www.rfc-editor.org/info/rfc4632/) — prefix dan agregasi rute\n- [Cisco — Configure IP Addresses and Unique Subnets](https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html) — perhitungan IPv4 dan VLSM\n- [IETF RFC 3021 — /31 point-to-point](https://www.rfc-editor.org/info/rfc3021/) — pengecualian alokasi /31",
+        "selfChecksJson": "[{\"question\":\"Apa nilai desimal 10101010?\",\"answer\":\"128+32+8+2 = 170.\"},{\"question\":\"Apa subnet mask /29?\",\"answer\":\"255.255.255.248, karena 5 bit kiri pada oktet terakhir = 128+64+32+16+8.\"},{\"question\":\"Mengapa IPv4 192.168.1.130/26 mempunyai network .128?\",\"answer\":\"Oktet 130 (10000010) AND 192 (11000000) = 10000000, yaitu 128.\"}]"
+      },
+      "sources": [
+        {
+          "title": "IETF RFC 4632 — CIDR",
+          "url": "https://www.rfc-editor.org/info/rfc4632/",
+          "purpose": "prefix dan agregasi rute"
+        },
+        {
+          "title": "Cisco — Configure IP Addresses and Unique Subnets",
+          "url": "https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html",
+          "purpose": "perhitungan IPv4 dan VLSM"
+        },
+        {
+          "title": "IETF RFC 3021 — /31 point-to-point",
+          "url": "https://www.rfc-editor.org/info/rfc3021/",
+          "purpose": "pengecualian alokasi /31"
+        }
+      ],
+      "visualBrief": {
+        "title": "Bit dan AND",
+        "alt": "Tiga baris 32 bit untuk IP, mask dan hasil AND. Network bits dibedakan dari host bits.",
+        "notes": "Tata 4 kelompok 8 bit; label 0/1 dan bobot; validasi hasil sesuai contoh."
+      }
+    },
+    {
+      "topicId": "c6b0280a-20d0-5a37-b86b-20bc6d11e61a",
+      "moduleId": "a0e8f98f-9274-5802-813c-6cb2f21b18a8",
+      "topicSlug": "alamat-ip-khusus",
+      "title": "Alamat privat, publik dan alamat khusus",
+      "expected": {
+        "summary": "Mengklasifikasikan blok privat, loopback, link-local dan blok dokumentasi.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMengklasifikasikan blok privat, loopback, link-local dan blok dokumentasi.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [IETF — RFC 4632: CIDR](https://www.rfc-editor.org/info/rfc4632/)\n- [IETF — RFC 3021: prefix /31 pada link point-to-point](https://www.rfc-editor.org/info/rfc3021/)\n- [IANA — IPv4 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv4-special-registry)\n- [IETF — RFC 4291: IPv6 Addressing Architecture](https://www.rfc-editor.org/info/rfc4291/)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Membedakan private, global unicast, CGNAT, loopback, link-local dan blok contoh.",
+        "prerequisiteText": "IPv4 dan CIDR; subnetting dasar.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Mengidentifikasi blok IPv4 privat RFC 1918 dan alamat khusus yang sering dijumpai.\n- Menjelaskan perbedaan public, private, shared address dan reachability.\n- Mengenali gejala konfigurasi DHCP tanpa menganggap satu alamat membuktikan diagnosis.\n\n## Konsep\nTidak seluruh alamat IPv4 dapat digunakan sebagai alamat host publik. Alamat privat RFC 1918 dapat dipakai dalam jaringan internal tanpa koordinasi global, tetapi tidak dirutekan sebagai alamat tujuan/sumber biasa di internet publik. Alamat global unicast dapat dialokasikan kepada organisasi atau pengguna; keterjangkauannya tetap bergantung routing dan kebijakan. Periksa registri IANA untuk arti blok khusus.\n\n| Blok | Fungsi |\n|---|---|\n| 10.0.0.0/8 | Private-use |\n| 172.16.0.0/12 | Private-use (172.16 hingga 172.31) |\n| 192.168.0.0/16 | Private-use |\n| 100.64.0.0/10 | Shared address space untuk CGN; bukan RFC 1918 |\n| 127.0.0.0/8 | Loopback |\n| 169.254.0.0/16 | IPv4 link-local |\n| 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 | Dokumentasi |\n| 224.0.0.0/4 | Multicast |\n| 255.255.255.255 | Limited broadcast |\n\n0.0.0.0 dapat bermakna alamat unspecified dalam konteks tertentu; 0.0.0.0/0 adalah default route, bukan satu host. Network address dan directed broadcast suatu subnet bergantung prefix, bukan sekadar oktet terakhir.\n\n## Cara kerja\n1. Host memilih alamat melalui konfigurasi statis, DHCP, atau mekanisme link-local yang tersedia.\n2. Rute menentukan apakah tujuan on-link atau melalui next hop. Status private/public tidak menentukan apakah suatu tujuan satu subnet.\n3. Untuk trafik IPv4 privat menuju internet, NAT/PAT sering digunakan pada gateway; NAT tidak menggantikan kebijakan firewall.\n4. Jika ISP memakai CGN, alamat WAN perangkat pelanggan dapat berasal dari shared space. Port forwarding di router pelanggan saja mungkin tidak cukup untuk koneksi masuk dari internet.\n5. Jika Windows menunjukkan 169.254.x.x pada adapter DHCP, dugaan praktisnya adalah gagal memperoleh lease DHCP, namun link-local dapat digunakan dengan sengaja. Konfirmasi konfigurasi DHCP, link, dan hasil diagnostik.\n\n## Ilustrasi\n~~~text\nPC 192.168.10.10 ── Gateway/NAT ── jaringan ISP ── Internet\n        private                bisa shared/public sesuai ISP\nLoopback 127.0.0.1: komunikasi ke host sendiri, tidak melewati switch.\n~~~\n\n## Contoh\n172.31.255.255 berada dalam blok privat /12, sedangkan 172.32.0.1 bukan RFC 1918. 100.70.20.1 berada dalam shared space 100.64.0.0/10, tetapi tidak harus membuktikan mekanisme NAT tertentu. 203.0.113.10 digunakan sebagai contoh dokumentasi, bukan public host yang boleh diasumsikan dapat diakses. Memisahkan jaringan dengan prefix privat yang sama dapat menimbulkan overlap saat VPN digabung; rencana alamat mencegah konflik.\n\n## Kesalahan umum\n- Menganggap semua 172.x.x.x privat.\n- Menganggap semua alamat selain RFC 1918 adalah publik yang dapat diakses.\n- Menganggap NAT menjamin keamanan atau IP publik menjamin port terbuka.\n- Menganggap alamat .0 atau .255 selalu tidak dapat dipakai tanpa prefix.\n- Menggunakan alamat dokumentasi untuk tujuan internet nyata.\n\n## Latihan\n1. Klasifikasikan 10.7.3.9, 172.15.1.1, 172.20.1.1, 100.100.1.1, 169.254.8.2, dan 198.51.100.22. Cek registri IANA jika tidak yakin.\n2. Jawaban: private, bukan RFC 1918 (jangan langsung menyimpulkan alokasi/keterjangkauan), private, shared, link-local, dokumentasi.\n3. Jalankan ipconfig tanpa mengubah konfigurasi. Klasifikasikan IP adapter aktif dan gateway bila tersedia. Hindari membagikan alamat WAN atau detail jaringan pribadi.\n4. Bukti: jelaskan mengapa 169.254.x.x menjadi petunjuk troubleshooting, bukan bukti mutlak DHCP rusak.\n\n## Sumber\n- [IANA — IPv4 Special-Purpose Registry](https://www.iana.org/assignments/iana-ipv4-special-registry) — alamat khusus dan atribut keterjangkauan\n- [IETF RFC 1918 — Private Address Space](https://datatracker.ietf.org/doc/html/rfc1918) — blok privat\n- [IETF RFC 6598 — Shared Address Space](https://datatracker.ietf.org/doc/html/rfc6598/) — shared address CGN\n- [Microsoft Learn — ipconfig](https://learn.microsoft.com/en-gb/windows-server/administration/windows-commands/ipconfig) — perintah inspeksi IP Windows",
+        "selfChecksJson": "[{\"question\":\"Apakah 172.32.1.1 termasuk privat RFC 1918?\",\"answer\":\"Tidak, rentang private 172 adalah 172.16.0.0/12 hingga 172.31.255.255.\"},{\"question\":\"Apa fungsi 100.64.0.0/10?\",\"answer\":\"Shared address space untuk penggunaan CGN; berbeda dari blok private RFC 1918.\"},{\"question\":\"Apakah 169.254.x.x membuktikan server DHCP mati?\",\"answer\":\"Tidak. Dapat menjadi indikasi kegagalan memperoleh DHCP atau konfigurasi link-local yang disengaja; perlu bukti lain.\"}]"
+      },
+      "sources": [
+        {
+          "title": "IANA — IPv4 Special-Purpose Registry",
+          "url": "https://www.iana.org/assignments/iana-ipv4-special-registry",
+          "purpose": "alamat khusus dan atribut keterjangkauan"
+        },
+        {
+          "title": "IETF RFC 1918 — Private Address Space",
+          "url": "https://datatracker.ietf.org/doc/html/rfc1918",
+          "purpose": "blok privat"
+        },
+        {
+          "title": "IETF RFC 6598 — Shared Address Space",
+          "url": "https://datatracker.ietf.org/doc/html/rfc6598/",
+          "purpose": "shared address CGN"
+        },
+        {
+          "title": "Microsoft Learn — ipconfig",
+          "url": "https://learn.microsoft.com/en-gb/windows-server/administration/windows-commands/ipconfig",
+          "purpose": "perintah inspeksi IP Windows"
+        }
+      ],
+      "visualBrief": {
+        "title": "Peta alamat IPv4 khusus",
+        "alt": "Tabel blok private, shared CGN, loopback, link-local dan dokumentasi, masing-masing berlabel kegunaan.",
+        "notes": "Jangan menggambarkan semua non-private sebagai global; bedakan reachability dan kategori."
+      }
+    },
+    {
+      "topicId": "9c030cee-7db2-51fb-b6ad-d7392ebb20c8",
+      "moduleId": "a0e8f98f-9274-5802-813c-6cb2f21b18a8",
+      "topicSlug": "vlsm",
+      "title": "VLSM dan alokasi alamat",
+      "expected": {
+        "summary": "Membagi blok ke subnet berbeda ukuran tanpa tumpang tindih.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMembagi blok ke subnet berbeda ukuran tanpa tumpang tindih.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [IETF — RFC 4632: CIDR](https://www.rfc-editor.org/info/rfc4632/)\n- [IETF — RFC 3021: prefix /31 pada link point-to-point](https://www.rfc-editor.org/info/rfc3021/)\n- [IANA — IPv4 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv4-special-registry)\n- [IETF — RFC 4291: IPv6 Addressing Architecture](https://www.rfc-editor.org/info/rfc4291/)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Merancang alokasi IPv4 efisien menggunakan prefix berbeda, tanpa overlap.",
+        "prerequisiteText": "Bilangan biner/desimal; IPv4/CIDR; subnetting IPv4.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Menghitung ukuran blok dari kebutuhan perangkat dan gateway.\n- Merancang beberapa subnet berukuran berbeda dalam satu parent prefix.\n- Memverifikasi alignment, overlap, kapasitas dan ruang cadangan.\n\n## Konsep\nFLSM menggunakan mask yang sama untuk semua subnet; VLSM (Variable Length Subnet Mask) menggunakan prefix berbeda agar alokasi sesuai kebutuhan. Blok CIDR harus berukuran pangkat dua dan dimulai pada batas yang benar. Jumlah host konvensional = 2^h−2; pilih h terkecil yang memenuhi kebutuhan total interface, termasuk gateway dan cadangan. Pengecualian /31 dan /32 perlu konteks, bukan dimasukkan sebagai LAN konvensional.\n\n## Cara kerja\n1. Tentukan parent prefix dan target pertumbuhan. Hitung interface yang membutuhkan alamat, termasuk gateway, IP manajemen dan perangkat infrastruktur.\n2. Urutkan kebutuhan dari blok terbesar ke terkecil agar alokasi mudah.\n3. Untuk setiap kebutuhan, pilih blok pangkat dua yang cukup; network address harus aligned dengan ukuran blok.\n4. Catat prefix, mask, rentang usable, broadcast dan fungsi subnet. Jangan menimpa atau membiarkan overlap.\n5. Verifikasi seluruh subnet berada dalam parent; simpan ruang tumbuh bila mungkin. Dokumentasikan rute dan DHCP pool secara terpisah.\n\n## Ilustrasi\n~~~text\nParent 192.168.50.0/24 (256 alamat)\n.0         .128       .192      .224    .240     .256 (batas)\n| Staf /25 | Lab /26  | Tamu /27 | IoT /28 | Sisa /28 |\n~~~\n\n## Contoh\nKebutuhan berikut sudah termasuk gateway dan cadangan yang direncanakan: staf 90, lab 45, tamu 20, IoT 10.\n\n| Segmen | Kebutuhan | Prefix | Network | Host konvensional | Broadcast |\n|---|---:|---|---|---|---|\n| Staf | 90 | /25 | 192.168.50.0 | .1–.126 (126) | .127 |\n| Lab | 45 | /26 | 192.168.50.128 | .129–.190 (62) | .191 |\n| Tamu | 20 | /27 | 192.168.50.192 | .193–.222 (30) | .223 |\n| IoT | 10 | /28 | 192.168.50.224 | .225–.238 (14) | .239 |\n| Cadangan | — | /28 | 192.168.50.240 | .241–.254 (14) | .255 |\n\n128+64+32+16+16=256 alamat. Tidak terjadi overlap. Alamat gateway dapat dipilih dari rentang usable dan dikecualikan dari pool DHCP; .1 bukan aturan wajib. VLSM menghemat alamat dibanding empat subnet /25 yang tidak muat dalam /24. Parent /24 pada contoh hanya satu blok; tidak otomatis semua subnet dapat saling berkomunikasi tanpa routing.\n\n## Kesalahan umum\n- Lupa memasukkan gateway saat menghitung host.\n- Memulai /26 pada .32 (bukan network awal valid untuk /26 di /24 ini).\n- Menggunakan /29 untuk tujuh host LAN padahal hanya enam host konvensional.\n- Menyisakan celah yang tidak terdokumentasi, mengalokasikan subnet di luar parent, atau menganggap setiap alamat cadangan dapat dijadikan satu prefix tanpa alignment.\n\n## Latihan\n1. Rancang 192.168.60.0/24 untuk 55, 25, 12, dan 5 host termasuk gateway. Kerjakan sendiri, lalu cek.\n2. Salah satu jawaban valid: 192.168.60.0/26 (62), .64/27 (30), .96/28 (14), .112/29 (6). Sisa ruang .120–.255, terdiri dari blok aligned yang bisa digunakan sesuai desain; jangan menyebutnya satu prefix tunggal.\n3. Verifikasi setiap network, broadcast dan host di IPv4 Subnet Lab. Gunakan spreadsheet/tabel bila perlu; tidak membutuhkan paket aplikasi tambahan.\n4. Bukti: tabel alokasi tanpa overlap, hitungan kapasitas dan alasan mempertahankan ruang cadangan. Pada modul routing, terapkan rute untuk menghubungkan subnet.\n\n## Sumber\n- [Cisco — Configure IP Addresses and Unique Subnets](https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html) — perhitungan IPv4 dan VLSM\n- [IETF RFC 4632 — CIDR](https://www.rfc-editor.org/info/rfc4632/) — prefix dan agregasi rute\n- [IETF RFC 3021 — /31](https://www.rfc-editor.org/info/rfc3021/) — pengecualian link point-to-point",
+        "selfChecksJson": "[{\"question\":\"Berapa prefix minimum untuk 30 host konvensional?\",\"answer\":\"/27, karena 32 alamat total dikurangi dua menyisakan 30.\"},{\"question\":\"Apakah 192.168.60.32/26 merupakan network awal yang aligned?\",\"answer\":\"Tidak. /26 di /24 mulai pada .0, .64, .128, atau .192; .32 adalah alamat dalam blok .0/26.\"},{\"question\":\"Mengapa pengalokasian terbesar dahulu membantu?\",\"answer\":\"Blok besar perlu alignment lebih ketat; menempatkannya dahulu mengurangi fragmentasi ruang alamat, walau desain lain juga bisa valid.\"}]"
+      },
+      "sources": [
+        {
+          "title": "Cisco — Configure IP Addresses and Unique Subnets",
+          "url": "https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html",
+          "purpose": "perhitungan IPv4 dan VLSM"
+        },
+        {
+          "title": "IETF RFC 4632 — CIDR",
+          "url": "https://www.rfc-editor.org/info/rfc4632/",
+          "purpose": "prefix dan agregasi rute"
+        },
+        {
+          "title": "IETF RFC 3021 — /31",
+          "url": "https://www.rfc-editor.org/info/rfc3021/",
+          "purpose": "pengecualian link point-to-point"
+        }
+      ],
+      "visualBrief": {
+        "title": "Peta alokasi VLSM 256 alamat",
+        "alt": "Blok /24 dibagi proporsional menjadi /25, /26, /27 dan dua /28.",
+        "notes": "Lebar blok sesuai 128,64,32,16,16. Label batas .0 .128 .192 .224 .240 dan akhir blok .255."
+      }
+    },
+    {
+      "topicId": "318cbf08-c35a-57a7-b424-d6cd873c7867",
+      "moduleId": "a0e8f98f-9274-5802-813c-6cb2f21b18a8",
+      "topicSlug": "agregasi-prefix",
+      "title": "Agregasi prefix dan summarization",
+      "expected": {
+        "summary": "Memeriksa apakah beberapa prefix dapat diringkas tanpa menarik jaringan tak dimaksudkan.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMemeriksa apakah beberapa prefix dapat diringkas tanpa menarik jaringan tak dimaksudkan.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [IETF — RFC 4632: CIDR](https://www.rfc-editor.org/info/rfc4632/)\n- [IETF — RFC 3021: prefix /31 pada link point-to-point](https://www.rfc-editor.org/info/rfc3021/)\n- [IANA — IPv4 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv4-special-registry)\n- [IETF — RFC 4291: IPv6 Addressing Architecture](https://www.rfc-editor.org/info/rfc4291/)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Menggabungkan prefix kontigu yang aligned, memahami longest-prefix match dan risiko agregasi.",
+        "prerequisiteText": "IPv4 CIDR dan subnetting; VLSM.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Membedakan subnetting yang membagi ruang dari summarization yang merangkum rute.\n- Menghitung aggregate prefix tepat menggunakan bit awal yang sama.\n- Menerapkan longest prefix match dan menjelaskan risiko black hole/loop.\n\n## Konsep\nRouting table menyimpan prefix tujuan dan informasi next hop. Route summarization (aggregation) menyatakan beberapa prefix dengan prefix yang lebih pendek agar tabel/iklan rute lebih ringkas. Ringkasan hanya tepat tanpa mencakup alamat ekstra jika blok-blok yang dirangkum memenuhi batas CIDR, kontigu, dan ukuran gabungan pangkat dua. Ringkasan yang mencakup ruang tambahan bisa sah sebagai desain routing, tetapi ruang tambahan harus dikendalikan.\n\n## Cara kerja\n1. Tulis network address sebagai bit. Cari bit awal yang identik.\n2. Susun prefix gabungan dan pastikan network-nya aligned.\n3. Periksa apakah seluruh rentang aggregate benar-benar memang dimaksudkan; jangan menyimpulkan semua prefix ada hanya karena bit awal sama.\n4. Router memilih rute paling spesifik yang cocok (longest prefix match) pada forwarding table. Metric/AD merupakan proses pemilihan rute, bukan pengganti longest prefix match.\n5. Bila router mengiklankan aggregate dengan lubang, trafik ke bagian yang tidak memiliki more-specific route harus ditangani secara benar, misalnya discard route untuk mencegah loop. Konfigurasi vendor baru dipelajari pada modul routing.\n\n## Ilustrasi\n~~~text\n192.168.40.0/24   oktet 3 = 00101000\n192.168.41.0/24             00101001\n192.168.42.0/24             00101010\n192.168.43.0/24             00101011\n                             enam bit awal sama; dua bit terakhir berubah\nAggregate 192.168.40.0/22, mencakup 40.0 sampai 43.255.\n~~~\n\n## Contoh\nAnggap router memiliki rute berikut (next hop konseptual, bukan konfigurasi nyata).\n\n| Tujuan | Next hop |\n|---|---|\n| 192.168.40.0/22 | A |\n| 192.168.42.0/24 | B |\n| 0.0.0.0/0 | C |\n\nTujuan 192.168.42.99 cocok /22, /24 dan /0. Pilih /24 menuju B. Tujuan 192.168.43.99 cocok /22 dan /0; pilih A. Tujuan di luar dua prefix spesifik dapat memakai /0 bila tersedia. Contoh lain: 192.168.41.0/24 dan 192.168.42.0/24 kontigu, tetapi tidak membentuk /23 aligned; summary covering terkecil ialah 192.168.40.0/22 yang juga mencakup .40 dan .43. Jangan mengiklankan summary tersebut begitu saja.\n\n## Kesalahan umum\n- Merangkum subnets yang berdekatan menjadi prefix yang salah batas.\n- Menyamakan summary dengan tindakan mengubah mask pada host.\n- Memilih default route padahal ada rute lebih spesifik.\n- Menganggap aggregate membuktikan semua more-specific reachable.\n- Mengiklankan alamat yang tidak dimiliki/ditangani.\n\n## Latihan\n1. Rangkum 10.20.8.0/24, 10.20.9.0/24, 10.20.10.0/24, 10.20.11.0/24. Jawaban 10.20.8.0/22; verifikasi rentang dengan Subnet Lab.\n2. Rangkum 10.20.9.0/24 dan 10.20.10.0/24 secara tepat. Tidak ada satu prefix /23 yang tepat; gunakan dua prefix atau aggregate /22 hanya jika cakupan tambahan ditangani.\n3. Untuk tabel contoh, cari rute bagi .42.200, .40.8, .44.8: B, A, C. Jelaskan panjang prefix yang menang.\n4. Bukti: tabel bit, rentang aggregate, dan tiga keputusan forwarding. Tidak perlu mengubah rute OS nyata.\n\n## Sumber\n- [IETF RFC 4632 — CIDR](https://www.rfc-editor.org/info/rfc4632/) — prefix dan agregasi rute\n- [Cisco — Configure IP Addresses and Unique Subnets](https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html) — perhitungan IPv4 dan VLSM",
+        "selfChecksJson": "[{\"question\":\"Apakah 192.168.5.0/24 dan 192.168.6.0/24 dapat dirangkum tepat menjadi satu /23?\",\"answer\":\"Tidak, /23 aligned dimulai pada oktet ketiga genap. Summary covering terkecil /22 mencakup .4 sampai .7, berarti alamat ekstra.\"},{\"question\":\"Tujuan cocok /16 dan /24, mana yang dipakai dalam forwarding?\",\"answer\":\"/24, karena prefix lebih panjang dan lebih spesifik.\"},{\"question\":\"Mengapa aggregate dapat menyebabkan masalah?\",\"answer\":\"Ia dapat menarik trafik untuk alamat yang tidak reachable; desain harus menangani lubang dengan rute spesifik/discard yang tepat agar tidak terjadi loop atau black hole tak terduga.\"}]"
+      },
+      "sources": [
+        {
+          "title": "IETF RFC 4632 — CIDR",
+          "url": "https://www.rfc-editor.org/info/rfc4632/",
+          "purpose": "prefix dan agregasi rute"
+        },
+        {
+          "title": "Cisco — Configure IP Addresses and Unique Subnets",
+          "url": "https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html",
+          "purpose": "perhitungan IPv4 dan VLSM"
+        }
+      ],
+      "visualBrief": {
+        "title": "Empat /24 menjadi /22",
+        "alt": "Oktet ketiga 40 sampai 43 memiliki enam bit awal sama, dirangkum menjadi 192.168.40.0/22.",
+        "notes": "Sorot 2 bit yang bervariasi; tambahkan kasus salah alignment 41 dan 42."
+      }
+    },
+    {
+      "topicId": "779df3aa-3b0d-5b4c-9ccd-4d3fdc4be884",
+      "moduleId": "a0e8f98f-9274-5802-813c-6cb2f21b18a8",
+      "topicSlug": "ipv6-addressing",
+      "title": "Pengalamatan IPv6",
+      "expected": {
+        "summary": "Mengenali notasi heksadesimal, prefix, link-local, global unicast dan multicast.",
+        "prerequisiteText": "Pelajari topik sebelumnya pada modul ini serta fondasi yang berkaitan. Urutan bersifat rekomendasi.",
+        "contentState": "OUTLINE",
+        "bodyMarkdown": "## Tujuan\nMengenali notasi heksadesimal, prefix, link-local, global unicast dan multicast.\n\n## Ringkasan\nMateri ini masih berupa outline. Pelajari tujuan dan sumber awal, lalu lengkapi penjelasan, contoh, ilustrasi, latihan, dan evaluasi sebelum mengubah status konten menjadi READY.\n\n## Sumber awal\n- [IETF — RFC 4632: CIDR](https://www.rfc-editor.org/info/rfc4632/)\n- [IETF — RFC 3021: prefix /31 pada link point-to-point](https://www.rfc-editor.org/info/rfc3021/)\n- [IANA — IPv4 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv4-special-registry)\n- [IETF — RFC 4291: IPv6 Addressing Architecture](https://www.rfc-editor.org/info/rfc4291/)",
+        "selfChecksJson": "[]"
+      },
+      "replacement": {
+        "summary": "Membaca IPv6, jenis alamat, prefix, link-local, SLAAC dan Neighbor Discovery.",
+        "prerequisiteText": "IPv4/CIDR; biner; MAC/ARP; model TCP/IP.",
+        "contentState": "READY",
+        "bodyMarkdown": "## Tujuan\n- Menulis dan menormalkan alamat IPv6 hexadecimal dengan benar.\n- Membedakan global unicast, link-local, unique local, loopback, anycast dan multicast.\n- Memahami prefix /64, Neighbor Discovery, Router Advertisement, dan SLAAC.\n\n## Konsep\nIPv6 adalah protokol IP dengan alamat 128 bit. Lazim ditulis delapan kelompok hexadecimal 16-bit (hextet), dipisah titik dua. Hex digit 0–9 dan a–f merepresentasikan empat bit. Leading zero tiap hextet boleh dihilangkan; rangkaian hextet nol dapat dipadatkan menggunakan :: sekali per alamat. RFC 5952 merekomendasikan lowercase, memadatkan rangkaian nol terpanjang (bila seri, pilih yang pertama), bukan memadatkan satu hextet nol tunggal.\n\n| Jenis/blok | Peran |\n|---|---|\n| 2000::/3 | Rentang alokasi global unicast; pengecualian/reservasi berlaku |\n| fe80::/10 | Link-local, terbatas pada link; sering memerlukan scope/interface |\n| fc00::/7 | Unique local; penggunaan lokal dengan aturan ULA, fd00::/8 lazim untuk locally assigned |\n| ff00::/8 | Multicast |\n| ::1/128 | Loopback |\n| ::/128 | Unspecified |\n| 2001:db8::/32 | Dokumentasi, bukan global reachable |\n\nAnycast memakai alamat unicast yang ditetapkan ke lebih dari satu interface; routing membawa paket ke salah satunya menurut topologi/metrik. IPv6 tidak memiliki broadcast seperti IPv4. Multicast dan Neighbor Discovery menangani sejumlah fungsi yang dahulu menggunakan broadcast. Tidak semua alamat dari 2000::/3 bisa dipakai secara publik; cek IANA.\n\n## Cara kerja\n1. Host biasanya memiliki satu atau lebih alamat IPv6, termasuk link-local pada interface yang aktif untuk IPv6. Prefix /64 lazim pada LAN/SLAAC; kasus khusus seperti point-to-point dapat berbeda.\n2. Router mengirim Router Advertisement (RA) yang dapat menyatakan prefix on-link, default router, dan parameter konfigurasi.\n3. SLAAC memungkinkan host membentuk alamat menggunakan prefix yang sesuai dan interface identifier serta melakukan Duplicate Address Detection. IID tidak selalu berasal dari MAC; alamat stabil/temporer dapat digunakan.\n4. Neighbor Discovery berbasis ICMPv6 menggantikan ARP IPv4 untuk resolusi alamat link-layer dan juga melakukan router/neighbor discovery. Neighbor Solicitation dan Neighbor Advertisement adalah pesan ND.\n5. DHCPv6 dapat berperan dalam pemberian alamat/konfigurasi tambahan. Default router IPv6 pada konfigurasi tipikal dipelajari dari RA, tidak diasumsikan diberikan oleh DHCPv6.\n6. Router meneruskan IPv6 menurut prefix dan menurunkan Hop Limit; IPv6 router tidak melakukan fragmentasi forwarding. IPv4 dan IPv6 dapat berjalan bersamaan (dual stack).\n\n## Ilustrasi\n~~~text\nHost A ─── Switch ─── Router\n   <──── Router Advertisement (prefix, router lifetime dll.)\n   ────> Neighbor Solicitation untuk tetangga lokal\n   <──── Neighbor Advertisement\nContoh prefix lab: 2001:db8:10:20::/64\n~~~\n2001:db8 dipakai hanya untuk dokumentasi/simulasi terisolasi.\n\n## Contoh\n2001:0db8:000a:0000:0000:0000:0000:0025 dapat disingkat 2001:db8:a::25. Dengan /64, network prefix ialah 2001:db8:a:0::/64, lazim ditulis 2001:db8:a::/64, yang merepresentasikan empat hextet pertama. fe80::1%12 pada output Windows mengandung zone index (%12), bukan bagian 128-bit alamat. Zone membantu memilih interface lokal bila link-local digunakan.\n\n## Kesalahan umum\n- Menulis dua :: dalam satu alamat sehingga perluasan ambigu.\n- Menghitung host IPv6 /64 dengan rumus 2^h−2 IPv4.\n- Menggunakan ARP untuk IPv6 atau menganggap broadcast IPv6 ada.\n- Menganggap link-local dapat dirutekan antar-subnet.\n- Memblokir seluruh ICMPv6 tanpa memahami ND dan PMTU.\n- Menganggap alamat IPv6 publik pasti terekspos; kebijakan firewall tetap berperan.\n\n## Latihan\n1. Normalisasi 2001:0db8:0000:0000:0030:0000:0000:0001 menjadi 2001:db8::30:0:0:1 (dua rangkaian nol sama panjang, pilih pertama).\n2. Jalankan ipconfig /all, cari IPv6 dan link-local address. Catat jenis alamat dan interface tanpa membagikan input pribadi.\n3. Opsional Packet Tracer: dua PC di switch pada prefix dokumentasi 2001:db8:10:1::/64, masing-masing ::10 dan ::20, uji ping IPv6 antar-PC tanpa gateway. Pastikan perangkat/model mendukung IPv6. Jika simulator atau command berbeda, gunakan diagram dan latihan normalisasi.\n4. Bukti: bedakan peran RA, SLAAC, dan ND, lalu jelaskan mengapa host dapat memiliki beberapa alamat IPv6 pada interface yang sama.\n\n## Sumber\n- [IETF RFC 4291 — IPv6 Addressing Architecture](https://www.rfc-editor.org/info/rfc4291/) — struktur dan jenis alamat\n- [IETF RFC 5952 — IPv6 Text Representation](https://www.rfc-editor.org/info/rfc5952/) — format canonical\n- [IANA — IPv6 Special-Purpose Registry](https://www.iana.org/assignments/iana-ipv6-special-registry) — alamat khusus\n- [IANA — Global Unicast](https://www.iana.org/assignments/ipv6-unicast-address-assignments) — rentang alokasi global\n- [IETF RFC 4861 — Neighbor Discovery](https://datatracker.ietf.org/doc/rfc4861/) — RA/ND\n- [IETF RFC 8504 — IPv6 Node Requirements](https://www.rfc-editor.org/info/rfc8504/) — SLAAC dan kebutuhan host\n- [IETF RFC 8200 — IPv6](https://www.rfc-editor.org/info/rfc8200/) — header dan forwarding\n- [Microsoft Learn — ipconfig](https://learn.microsoft.com/en-gb/windows-server/administration/windows-commands/ipconfig) — perintah inspeksi IP Windows",
+        "selfChecksJson": "[{\"question\":\"Mengapa fe80::1 mungkin memerlukan zone/interface?\",\"answer\":\"Link-local berlaku pada link tertentu, dan alamat yang sama dapat muncul pada beberapa link. Scope membantu memilih interface.\"},{\"question\":\"Apakah IPv6 menggunakan ARP untuk mencari MAC tetangga?\",\"answer\":\"Tidak. Neighbor Discovery menggunakan pesan ICMPv6 seperti Neighbor Solicitation/Advertisement.\"},{\"question\":\"Apa peran RA dalam konfigurasi IPv6?\",\"answer\":\"RA dapat menyampaikan informasi default router, prefix on-link, parameter, serta prefix yang bisa digunakan SLAAC; DHCPv6 bukan sumber default gateway tipikal.\"}]"
+      },
+      "sources": [
+        {
+          "title": "IETF RFC 4291 — IPv6 Addressing Architecture",
+          "url": "https://www.rfc-editor.org/info/rfc4291/",
+          "purpose": "struktur dan jenis alamat"
+        },
+        {
+          "title": "IETF RFC 5952 — IPv6 Text Representation",
+          "url": "https://www.rfc-editor.org/info/rfc5952/",
+          "purpose": "format canonical"
+        },
+        {
+          "title": "IANA — IPv6 Special-Purpose Registry",
+          "url": "https://www.iana.org/assignments/iana-ipv6-special-registry",
+          "purpose": "alamat khusus"
+        },
+        {
+          "title": "IANA — Global Unicast",
+          "url": "https://www.iana.org/assignments/ipv6-unicast-address-assignments",
+          "purpose": "rentang alokasi global"
+        },
+        {
+          "title": "IETF RFC 4861 — Neighbor Discovery",
+          "url": "https://datatracker.ietf.org/doc/rfc4861/",
+          "purpose": "RA/ND"
+        },
+        {
+          "title": "IETF RFC 8504 — IPv6 Node Requirements",
+          "url": "https://www.rfc-editor.org/info/rfc8504/",
+          "purpose": "SLAAC dan kebutuhan host"
+        },
+        {
+          "title": "IETF RFC 8200 — IPv6",
+          "url": "https://www.rfc-editor.org/info/rfc8200/",
+          "purpose": "header dan forwarding"
+        },
+        {
+          "title": "Microsoft Learn — ipconfig",
+          "url": "https://learn.microsoft.com/en-gb/windows-server/administration/windows-commands/ipconfig",
+          "purpose": "perintah inspeksi IP Windows"
+        }
+      ],
+      "visualBrief": {
+        "title": "IPv6 prefix, RA dan ND",
+        "alt": "Host dan router pada link lokal, router mengirim RA; host memakai pesan Neighbor Discovery untuk tetangga.",
+        "notes": "Bedakan RA dari NS/NA. Tidak ada ARP atau broadcast IPv4 di diagram."
+      }
+    }
+  ]
+}
