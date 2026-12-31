@@ -36,7 +36,11 @@ test("T13 & T14: perjalanan penuh MVP dari Dashboard hingga Backup/Restore teris
     await page.getByLabel("Cari judul topik").fill("Subnetting IPv4");
     await page.getByRole("link", { name: "Subnetting IPv4" }).click();
     await expect(page).toHaveURL(/\/learn\/[0-9a-f-]+$/);
+    const subnetTopicUrl = page.url();
     await expect(page.getByRole("heading", { name: "Subnetting IPv4", level: 1 })).toBeVisible();
+    // Verify tilde-fenced ASCII diagram renders cleanly as <pre> without raw ~~~ tokens
+    await expect(page.locator(".safe-markdown pre.md-pre")).toBeVisible();
+    await expect(page.locator(".safe-markdown")).not.toContainText("~~~");
 
     // 3. Topic Hub: Materi, Visual (builtin SVG + upload local PNG image), Checklist, Status belajar
     await page.getByRole("tab", { name: /Visual/ }).click();
@@ -149,9 +153,23 @@ test("T13 & T14: perjalanan penuh MVP dari Dashboard hingga Backup/Restore teris
     await expect(page.getByText("1 / 90")).toBeVisible();
     await expect(page.getByText("Catatan perjalanan MVP")).toBeVisible();
 
-    // 11. T14 Mobile 390px layout & drawer check across all primary pages
+    // 11. T14 Mobile 390px layout & drawer check across all primary pages + Topic Hub tabs
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const path of ["/", "/roadmap", "/learn", "/notes", "/resources", "/practice", "/settings"]) {
+    const topicPath = new URL(subnetTopicUrl).pathname;
+    for (const path of [
+      "/",
+      "/roadmap",
+      "/learn",
+      `${topicPath}?tab=materi`,
+      `${topicPath}?tab=visual`,
+      `${topicPath}?tab=catatan`,
+      `${topicPath}?tab=referensi`,
+      `${topicPath}?tab=latihan`,
+      "/notes",
+      "/resources",
+      "/practice",
+      "/settings",
+    ]) {
       await page.goto(`${origin}${path}`);
       const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
       expect(fits, `Mobile 390px overflow on ${path}`).toBe(true);

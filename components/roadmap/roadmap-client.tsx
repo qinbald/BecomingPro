@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { STATUS_OPTIONS } from "../../lib/learning/labels";
+import { buildLearningPathData } from "../../lib/learning/path-map";
 import { getProgress, type LearningStatus } from "../../lib/learning/progress";
+import { LearningPathDiagram } from "../learning/learning-path-diagram";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 
 export type RoadmapOutcome = {
@@ -44,11 +46,15 @@ export function RoadmapClient({
   initialModules,
   initialStatusFilter,
   initialModuleId,
+  continueTopicId = null,
+  recommendedTopicIds = [],
 }: {
   epoch: string;
   initialModules: RoadmapModule[];
   initialStatusFilter: string;
   initialModuleId: string;
+  continueTopicId?: string | null;
+  recommendedTopicIds?: readonly string[];
 }) {
   const [modules, setModules] = useState<RoadmapModule[]>(initialModules);
   const [search, setSearch] = useState("");
@@ -352,6 +358,43 @@ export function RoadmapClient({
 
   const needle = search.trim().toLocaleLowerCase("id");
 
+  const learningPathData = useMemo(
+    () =>
+      buildLearningPathData(
+        modules
+          .filter((m) => !m.archivedAt)
+          .map((m) => ({
+            id: m.id,
+            slug: m.slug,
+            title: m.title,
+            summary: m.summary,
+            topics: m.topics
+              .filter((t) => !t.archivedAt)
+              .map((t) => ({
+                id: t.id,
+                moduleId: t.moduleId,
+                slug: t.slug,
+                title: t.title,
+                summary: t.summary,
+                contentState: t.contentState,
+                status: t.status,
+                prerequisiteText: t.prerequisiteText,
+                outcomesDone: t.outcomes.filter((o) => o.checked).length,
+                outcomesTotal: t.outcomes.length,
+              })),
+          })),
+        recommendedTopicIds,
+        continueTopicId,
+      ),
+    [modules, recommendedTopicIds, continueTopicId],
+  );
+
+  function focusModuleInList(moduleId: string) {
+    setExpandedModules((prev) => ({ ...prev, [moduleId]: true }));
+    const el = document.getElementById(`roadmap-mod-${moduleId}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   const visibleModules = useMemo(() => {
     return modules
       .filter((mod) => showArchived || !mod.archivedAt)
@@ -369,6 +412,12 @@ export function RoadmapClient({
 
   return (
     <div className="practice-workspace">
+      <LearningPathDiagram
+        data={learningPathData}
+        defaultView="modules"
+        onFocusModule={focusModuleInList}
+      />
+
       <div className="explanation-box">
         <p className="text-sm">
           Status <strong>Dikuasai</strong> adalah penilaian mandiri Anda dan tidak naik otomatis dari centang checklist. Anda dapat mengubah status ke arah mana pun kapan saja.
@@ -460,7 +509,7 @@ export function RoadmapClient({
           const isOpen = Boolean(expandedModules[mod.id] || needle || statusFilter);
 
           return (
-            <section key={mod.id} className="practice-card" aria-labelledby={`mod-${mod.id}`}>
+            <section key={mod.id} id={`roadmap-mod-${mod.id}`} className="practice-card" aria-labelledby={`mod-${mod.id}`}>
               <div className="row-between">
                 <button
                   type="button"

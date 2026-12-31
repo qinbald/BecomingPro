@@ -1,0 +1,16 @@
+# Kelengkapan fitur P01–P08
+
+Status menilai persyaratan MVP, dengan catatan terpisah untuk temuan pada subfitur. COMPLETE berarti implementasi dan bukti memenuhi kriteria yang diperiksa. PARTIAL berarti ada gap. BROKEN dipakai untuk perilaku yang terbukti menghasilkan keluaran keliru. MISSING berarti permukaan yang disyaratkan belum tersedia. UNVERIFIED berarti bukti belum cukup.
+
+| ID | Status | Bukti dan batas |
+| --- | --- | --- |
+| P01 Dashboard | COMPLETE | Query memakai topik aktif dan mengecualikan induk arsip. Progres UNDERSTOOD, review queue, maksimum lima catatan terbaru, prioritas Continue dan revisit semua understood. Unit pemilihan Continue/denominator kosong, integration, dan perjalanan Playwright menguji perubahan serta restart. Tiga area dashboard memiliki empty state di kode. |
+| P02 Roadmap | COMPLETE | Modul/topik terurut dengan pencarian judul, filter status, prasyarat dan checklist independen. CRUD dasar, urutan numerik, arsip dan konfirmasi tersedia. Retensi catatan dan progres arsip dicakup suite. Bookmark terpasang di hub dan filter Library. |
+| P03 Library/Topic Hub | PARTIAL | Library, filter, jalur pemula, lima tab deep-link, editor, SVG, unggah gambar, Markdown aman dan integrasi latihan tersedia. Bukti baru menunjukkan halaman pelajaran 640 px pada viewport 390 px dan satu kalimat diterima sebagai READY. Sumber Markdown ada, tab Referensi pada sepuluh READY masih kosong. Angka 10/80 di Library statis. |
+| P04 Notes | PARTIAL | Buat/edit, tag, pin, preview, arsip, ekspor, PRACTICE dan CAS tercakup kode/suite. Save failure mempertahankan state editor. Reload membuang draf tanpa peringatan. Deep link catatan di luar 100 terbaru membuka catatan lain. |
+| P05 Resources | PARTIAL | Tautan/sitasi, global/topik, filter asal/tipe/status, SAVED/READ, atribusi dan validasi URL tersedia. Katalog tidak diunduh aplikasi. Di atas 100 entri, deep link sumber lama tidak menampilkan sumber yang dituju. |
+| P06 Interactive Practice | COMPLETE | Kalkulator dan generator/checker, pembahasan, skenario satu/antar-subnet, previous/next/reset, self-check reveal defensif, simpan PRACTICE eksplisit, status belajar tidak otomatis. Unit, integration, Playwright. Batas model tetap dicatat di laporan konten. |
+| P07 Global Search | PARTIAL | Pencarian literal topik, catatan, referensi, ranking, hasil terkelompok, debounce, empty state, fokus awal dan Escape. Arsip langsung dikecualikan. Catatan aktif yang terhubung ke topik arsip tetap independen. Link record lama gagal di halaman tujuan. Fokus dapat lepas dari dialog. |
+| P08 Settings/Data Safety | PARTIAL | Tema, zona waktu, ringkasan, preview, konfirmasi, transaksi, digest/epoch, ekspor Markdown dan JSON normal diuji. Subfitur recovery kondisi kuota BROKEN. Export ditolak saat workspace tumbuh melalui mutasi valid. Restore menulis recovery yang kemudian ditolak importer. |
+
+Ringkasan kategori ID utama **3 COMPLETE, 5 PARTIAL, 0 MISSING, 0 BROKEN, 0 UNVERIFIED**. BROKEN berlaku pada subfitur P08 dan navigasi record lama. P08 secara keseluruhan tetap PARTIAL karena jalur normal, preferensi, dan storage berfungsi. Tidak ada tombol fitur masa depan pada navigasi utama yang diperiksa. Rincian gate [T01–T14](06-performance-and-testing.md).

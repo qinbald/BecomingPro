@@ -2,18 +2,21 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WorkspaceShell } from "../components/layout/workspace-shell";
+import { LearningPathDiagram } from "../components/learning/learning-path-diagram";
 import {
   CONTINUE_REASON_TEXT,
   formatIndonesianDate,
   STATUS_LABELS,
   statusBadgeClass,
 } from "../lib/learning/labels";
+import { buildLearningPathData, type LearningPathData } from "../lib/learning/path-map";
 import type { LearningStatus } from "../lib/learning/progress";
 import { loadConfig } from "../lib/server/config";
 import { getDatabase, prismaErrorCode, WorkspaceNotReadyError } from "../lib/server/db";
 import { allowsLocalRequest } from "../lib/server/guard";
 import { readDashboard } from "../lib/server/learning";
 import { readSettings } from "../lib/server/workspace";
+import { recommendedReadyTopicIds } from "../prisma/seed/netpath-curriculum-id";
 
 export const dynamic = "force-dynamic";
 const local = loadConfig();
@@ -31,12 +34,60 @@ export default async function DashboardPage() {
     contentState: string;
     module: { title: string };
   } | null = null;
+  let learningPath: LearningPathData | null = null;
   let setupRequired = false;
 
   try {
     settings = await readSettings();
     const db = await getDatabase();
     dashboard = await readDashboard(db);
+    const activeModules = await db.module.findMany({
+      where: { archivedAt: null },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        summary: true,
+        topics: {
+          where: { archivedAt: null },
+          orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+          select: {
+            id: true,
+            moduleId: true,
+            slug: true,
+            title: true,
+            summary: true,
+            contentState: true,
+            status: true,
+            prerequisiteText: true,
+            outcomes: { select: { checked: true } },
+          },
+        },
+      },
+    });
+    learningPath = buildLearningPathData(
+      activeModules.map((mod) => ({
+        id: mod.id,
+        slug: mod.slug,
+        title: mod.title,
+        summary: mod.summary,
+        topics: mod.topics.map((t) => ({
+          id: t.id,
+          moduleId: t.moduleId,
+          slug: t.slug,
+          title: t.title,
+          summary: t.summary,
+          contentState: t.contentState as "OUTLINE" | "READY",
+          status: t.status as LearningStatus,
+          prerequisiteText: t.prerequisiteText,
+          outcomesDone: t.outcomes.filter((o) => o.checked).length,
+          outcomesTotal: t.outcomes.length,
+        })),
+      })),
+      recommendedReadyTopicIds,
+      dashboard.continue?.topicId ?? null,
+    );
     if (dashboard.continue) {
       continueTopic = await db.topic.findUnique({
         where: { id: dashboard.continue.topicId },
@@ -147,6 +198,11 @@ export default async function DashboardPage() {
               </span>
             </div>
           </section>
+
+          {/* Interactive Learning Path Diagram */}
+          {learningPath && (
+            <LearningPathDiagram data={learningPath} defaultView="foundation" />
+          )}
 
           {/* Recent Notes & Review Queue */}
           <div className="two-col-grid">

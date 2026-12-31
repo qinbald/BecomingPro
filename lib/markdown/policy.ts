@@ -47,9 +47,37 @@ export function escapeHtml(input: string): string {
     .replaceAll("'", "&#39;");
 }
 
+function stripFencedCodeDelimiters(markdown: string): string {
+  const lines = markdown.replaceAll("\r\n", "\n").split("\n");
+  const out: string[] = [];
+  let activeFence: { char: string; len: number } | null = null;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (activeFence) {
+      const closeMatch = /^([`~]{3,})\s*$/.exec(trimmed);
+      if (closeMatch && closeMatch[1][0] === activeFence.char && closeMatch[1].length >= activeFence.len) {
+        activeFence = null;
+        continue;
+      }
+      out.push(line);
+      continue;
+    }
+
+    const openMatch = /^(`{3,}|~{3,})/.exec(trimmed);
+    if (openMatch) {
+      activeFence = { char: openMatch[1][0], len: openMatch[1].length };
+      continue;
+    }
+
+    out.push(line);
+  }
+
+  return out.join("\n");
+}
+
 export function markdownToPlainText(markdown: string): string {
-  return markdown
-    .replace(/```[\s\S]*?```/g, (block) => block.replace(/^```[^\n]*\n?/, "").replace(/\n?```$/, " "))
+  return stripFencedCodeDelimiters(markdown)
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/<[^>]+>/g, " ")

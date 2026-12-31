@@ -6,7 +6,9 @@ import type { LearningStatus } from "../../lib/learning/progress";
 import { loadConfig } from "../../lib/server/config";
 import { getDatabase } from "../../lib/server/db";
 import { allowsLocalRequest } from "../../lib/server/guard";
+import { readDashboard } from "../../lib/server/learning";
 import { readSettings } from "../../lib/server/workspace";
+import { recommendedReadyTopicIds } from "../../prisma/seed/netpath-curriculum-id";
 
 export const dynamic = "force-dynamic";
 const local = loadConfig();
@@ -18,6 +20,7 @@ export default async function RoadmapPage({ searchParams }: { searchParams: Sear
   const params = await searchParams;
   const settings = await readSettings();
   const db = await getDatabase();
+  const dashboard = await readDashboard(db);
 
   const rawModules = await db.module.findMany({
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
@@ -76,6 +79,8 @@ export default async function RoadmapPage({ searchParams }: { searchParams: Sear
         initialModules={initialModules}
         initialStatusFilter={params.status ?? ""}
         initialModuleId={params.moduleId ?? ""}
+        continueTopicId={dashboard.continue?.topicId ?? null}
+        recommendedTopicIds={recommendedReadyTopicIds}
       />
     </WorkspaceShell>
   );
