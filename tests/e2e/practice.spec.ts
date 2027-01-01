@@ -51,12 +51,12 @@ test("menjalankan alur interaksi Phase 1C: self-check, IPv4 Subnet Lab, Packet J
     await expect(page.getByText("[Gambar jarak jauh diblokir: remote]")).toBeVisible();
     await expect(page.getByText(/Gambar tidak tersedia/)).toBeVisible();
     expect(await page.evaluate(() => Boolean((window as unknown as { __netpathXss?: number }).__netpathXss))).toBe(false);
-    await page.getByRole("tab", { name: "Latihan" }).click();
+    await page.goto(`${origin}/learn/${outlineTopic.id}?tab=latihan`);
     await expect(page.getByText("Belum ada pertanyaan self-check untuk topik ini.")).toBeVisible();
 
-    // Return to subnetting topic Latihan tab and click practice link
-    await page.goto(`${origin}/learn/${subnetTopic.id}?tab=latihan`);
-    await page.getByRole("link", { name: "Buka IPv4 Subnet Lab" }).click();
+    // Open the contextual practice card directly from the reading page.
+    await page.goto(`${origin}/learn/${subnetTopic.id}`);
+    await page.getByRole("region", { name: "Latihan terkait" }).getByRole("link", { name: "Buka IPv4 Subnet Lab" }).click();
     await expect(page).toHaveURL(new RegExp(`/practice\\?tool=subnet&topicId=${subnetTopic.id}`));
     await expect(page.getByText("Latihan terkait materi:")).toBeVisible();
 

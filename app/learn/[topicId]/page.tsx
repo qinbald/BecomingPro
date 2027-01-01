@@ -16,7 +16,7 @@ import { readSettings } from "../../../lib/server/workspace";
 export const dynamic = "force-dynamic";
 const local = loadConfig();
 
-const VALID_TABS = new Set<HubTab>(["materi", "visual", "catatan", "referensi", "latihan"]);
+const VALID_TABS = new Set<HubTab>(["materi", "visual", "catatan", "referensi", "latihan", "checklist"]);
 
 type Context = {
   params: Promise<{ topicId: string }>;
@@ -119,8 +119,9 @@ export default async function TopicHubPage({ params, searchParams }: Context) {
   };
 
   return (
-    <WorkspaceShell theme={settings.theme} epoch={settings.workspaceEpoch}>
+    <WorkspaceShell theme={settings.theme}>
       <TopicHubClient
+        key={`${topic.id}:${initialTab}`}
         epoch={settings.workspaceEpoch}
         timezone={settings.timezone}
         initialTopic={hubTopic}

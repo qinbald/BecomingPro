@@ -48,7 +48,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
   }
 
   return (
-    <WorkspaceShell theme={settings?.theme ?? "dark"} epoch={settings?.workspaceEpoch}>
+    <WorkspaceShell theme={settings?.theme ?? "dark"}>
       <div className="page-header">
         <h1>Latihan Interaktif Jaringan</h1>
         <p className="muted">

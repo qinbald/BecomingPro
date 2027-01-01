@@ -1204,7 +1204,7 @@ export function BuiltinDiagram({
           <span className="mono text-sm muted">diagram:{diagramKey}</span>
           {onOpenVisualTab && (
             <button type="button" className="chip-btn" onClick={onOpenVisualTab}>
-              Buka di Tab Visual
+              Buka panel visual
             </button>
           )}
         </div>

@@ -95,20 +95,26 @@ test("shows a keyboard-accessible shell with persistent light and system themes"
   await expect(page.locator("html")).toHaveAttribute("lang", "id");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Langsung ke konten" })).toBeFocused();
-  const theme = page.getByRole("combobox", { name: "Tema" });
-  await theme.focus();
-  await expect(theme).toBeFocused();
-  await expect(theme).toHaveCSS("outline-style", "solid");
-  await expect(theme).toHaveValue("dark");
-  await page.mouse.click(25, 100);
+  const settings = page.getByRole("link", { name: "Pengaturan" });
+  await settings.focus();
+  await expect(settings).toHaveCSS("outline-style", "solid");
   await page.screenshot({ path: testInfo.outputPath("desktop-1440.png") });
 
-  await theme.selectOption("light");
-  await expect(page.getByRole("status").filter({ hasText: "Tema tersimpan." })).toBeVisible();
+  async function changeTheme(value: string) {
+    await page.getByRole("link", { name: "Pengaturan" }).click();
+    const theme = page.getByLabel("Tema antarmuka");
+    await theme.selectOption(value);
+    await page.getByRole("button", { name: "Simpan Preferensi" }).click();
+    await expect(page.getByText("Tema dan zona waktu tersimpan.")).toBeVisible();
+    await page.getByRole("link", { name: "Beranda" }).click();
+    await expect(page.getByRole("heading", { name: "Ruang belajar jaringan" })).toBeVisible();
+    await expect(page.locator("#workspace")).toHaveAttribute("data-theme", value);
+  }
+
+  await changeTheme("light");
+  await page.reload();
   const workspace = page.locator("#workspace");
   await expect(workspace).toHaveCSS("background-color", "rgb(247, 249, 252)");
-  await page.reload();
-  await expect(theme).toHaveValue("light");
 
   await page.setViewportSize({ width: 390, height: 844 });
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
@@ -116,10 +122,7 @@ test("shows a keyboard-accessible shell with persistent light and system themes"
   await page.screenshot({ path: testInfo.outputPath("mobile-390.png") });
 
   for (const selected of ["light", "dark"]) {
-    if (selected === "dark") {
-      await theme.selectOption("dark");
-      await expect(workspace).toHaveAttribute("data-theme", "dark");
-    }
+    if (selected === "dark") await changeTheme("dark");
     const ratios = await page.evaluate(() => {
       function luminance(rgb: string) {
         const channels = rgb.match(/\d+/g)!.slice(0, 3).map((part) => {
@@ -129,8 +132,8 @@ test("shows a keyboard-accessible shell with persistent light and system themes"
         return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
       }
       return [
-        [".wordmark", ".topbar"], ["label[for='theme']", ".topbar"], ["#theme", "#theme"],
-        ["h1", ".workspace"], ["h2", ".continue-card"], [".muted", ".stat-card"],
+        [".wordmark", ".topbar"], ["h1", ".workspace"], [".stat-card h2", ".stat-card"],
+        [".study-progress-card .muted", ".stat-card"],
       ].map(([text, surface]) => {
         const foreground = luminance(getComputedStyle(document.querySelector(text)!).color);
         const background = luminance(getComputedStyle(document.querySelector(surface)!).backgroundColor);
@@ -140,8 +143,7 @@ test("shows a keyboard-accessible shell with persistent light and system themes"
     expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
   }
 
-  await theme.selectOption("system");
-  await expect(workspace).toHaveAttribute("data-theme", "system");
+  await changeTheme("system");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(workspace).toHaveCSS("background-color", "rgb(247, 249, 252)");
   await page.emulateMedia({ colorScheme: "dark" });
@@ -152,5 +154,5 @@ test("shows a keyboard-accessible shell with persistent light and system themes"
   await server.close();
   server = await startTestServer(fixture.env);
   await page.goto(server.origin);
-  await expect(theme).toHaveValue("system");
+  await expect(page.locator("#workspace")).toHaveAttribute("data-theme", "system");
 });

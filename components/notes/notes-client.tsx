@@ -55,6 +55,7 @@ export function NotesClient({
 
   const [mode, setMode] = useState<"create" | "edit">(startCreating || !initialSelected ? "create" : "edit");
   const [selectedId, setSelectedId] = useState<string | null>(initialSelected?.id ?? null);
+  const [editorOpen, setEditorOpen] = useState(startCreating || Boolean(initialSelectedId && initialSelected));
   const [previewTab, setPreviewTab] = useState(false);
 
   const [title, setTitle] = useState(mode === "edit" && initialSelected ? initialSelected.title : "");
@@ -90,6 +91,7 @@ export function NotesClient({
   }, [mode, selectedNote, title, bodyMarkdown, kind, tagText, topicId, pinned]);
 
   function loadNoteIntoEditor(note: NoteItem) {
+    setEditorOpen(true);
     setMode("edit");
     setSelectedId(note.id);
     setTitle(note.title);
@@ -104,6 +106,8 @@ export function NotesClient({
   }
 
   function startNewNote() {
+    if (isDirty && !window.confirm("Buang perubahan catatan yang belum disimpan?")) return;
+    setEditorOpen(true);
     setMode("create");
     setSelectedId(null);
     setTitle("");
@@ -248,7 +252,7 @@ export function NotesClient({
   }, [notes, showArchived, kindFilter, search]);
 
   return (
-    <div className="split-pane">
+    <div className="split-pane notes-workspace" data-editor-open={editorOpen}>
       {/* Left: List & Filters */}
       <section className="practice-card" aria-label="Daftar catatan">
         <div className="row-between">
@@ -268,6 +272,11 @@ export function NotesClient({
           />
         </label>
 
+        {!editorOpen && isDirty && (
+          <button type="button" className="btn-secondary" onClick={() => setEditorOpen(true)}>Lanjutkan draf</button>
+        )}
+        <details className="study-disclosure">
+          <summary>Filter catatan</summary>
         <div className="row-between">
           <label className="field" style={{ flex: 1 }}>
             <span>Tipe</span>
@@ -281,7 +290,8 @@ export function NotesClient({
             <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
             <span>Arsip</span>
           </label>
-        </div>
+          </div>
+        </details>
 
         {filteredNotes.length === 0 ? (
           <div className="empty-state">
@@ -294,7 +304,10 @@ export function NotesClient({
                 key={note.id}
                 type="button"
                 className={mode === "edit" && selectedId === note.id ? "note-list-item active" : "note-list-item"}
-                onClick={() => loadNoteIntoEditor(note)}
+                onClick={() => {
+                  if (selectedId === note.id) setEditorOpen(true);
+                  else if (!isDirty || window.confirm("Buang perubahan catatan yang belum disimpan?")) loadNoteIntoEditor(note);
+                }}
               >
                 <div className="row-between">
                   <strong>{note.pinned ? "📌 " : ""}{note.title}</strong>
@@ -314,7 +327,8 @@ export function NotesClient({
       </section>
 
       {/* Right: Editor & Safe Preview */}
-      <section className="practice-card" aria-label="Editor catatan">
+      <section className="practice-card notes-editor" aria-label="Editor catatan" hidden={!editorOpen}>
+        <button type="button" className="btn-ghost notes-back" onClick={() => setEditorOpen(false)}>Kembali ke daftar</button>
         <div className="row-between">
           <div>
             <h2>{mode === "create" ? "Catatan Baru" : "Sunting Catatan"}</h2>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   formatIndonesianDate,
   RESOURCE_TYPE_LABELS,
@@ -12,11 +12,13 @@ import type { SelfCheckItem } from "../../lib/learning/self-checks";
 import { SafeMarkdown } from "../../lib/markdown/render";
 import type { PracticeLink } from "../../lib/practice/helpers";
 import { BUILTIN_DIAGRAM_KEYS, RESOURCE_TYPES, type BuiltinDiagramKey } from "../../lib/schemas/capture";
+import { ActionMenu } from "../ui/action-menu";
 import { ConfirmDialog } from "../ui/confirm-dialog";
+import { Icon } from "../ui/icons";
 import { BuiltinDiagram } from "./builtin-diagram";
 import { SelfCheckList } from "./self-check-list";
 
-export type HubTab = "materi" | "visual" | "catatan" | "referensi" | "latihan";
+export type HubTab = "materi" | "visual" | "catatan" | "referensi" | "latihan" | "checklist";
 
 export type HubOutcome = {
   id: string;
@@ -88,18 +90,19 @@ export type HubTopicData = {
   resources: HubResourceSummary[];
 };
 
-const TAB_ITEMS: { id: HubTab; label: string }[] = [
-  { id: "materi", label: "Materi" },
-  { id: "visual", label: "Visual" },
-  { id: "catatan", label: "Catatan" },
-  { id: "referensi", label: "Referensi" },
-  { id: "latihan", label: "Latihan" },
-];
+const COMPANION_TITLES = {
+  visual: "Visual",
+  catatan: "Catatan",
+  referensi: "Referensi",
+  latihan: "Latihan",
+  checklist: "Checklist kompetensi",
+};
 
-function splitMarkdownAfterIllustrationSection(markdown: string): { before: string; after: string } {
+function splitLesson(markdown: string, heading: "Ilustrasi" | "Latihan"): { before: string; after: string } {
   const lines = markdown.replaceAll("\r\n", "\n").split("\n");
   let fenceChar: string | null = null;
-  let seenIllustrationHeading = false;
+  let seenHeading = false;
+  const sectionHeading = new RegExp(`^##\\s+${heading}\\b`, "i");
 
   for (let i = 0; i < lines.length; i++) {
     const trimmed = lines[i].trim();
@@ -116,12 +119,13 @@ function splitMarkdownAfterIllustrationSection(markdown: string): { before: stri
       continue;
     }
 
-    if (!seenIllustrationHeading && /^##\s+Ilustrasi\b/i.test(trimmed)) {
-      seenIllustrationHeading = true;
+    const isSectionHeading = sectionHeading.test(trimmed);
+    if (heading === "Ilustrasi" && isSectionHeading && !seenHeading) {
+      seenHeading = true;
       continue;
     }
 
-    if (seenIllustrationHeading && /^##\s+/.test(trimmed)) {
+    if ((heading === "Latihan" && isSectionHeading) || (seenHeading && /^##\s+/.test(trimmed))) {
       return {
         before: lines.slice(0, i).join("\n"),
         after: lines.slice(i).join("\n"),
@@ -149,6 +153,8 @@ export function TopicHubClient({
 }) {
   const [topic, setTopic] = useState<HubTopicData>(initialTopic);
   const [tab, setTab] = useState<HubTab>(initialTab);
+  const [panelExpanded, setPanelExpanded] = useState(false);
+  const companionDialog = useRef<HTMLDialogElement>(null);
   const [feedback, setFeedback] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -158,6 +164,7 @@ export function TopicHubClient({
   const [draftTitle, setDraftTitle] = useState(initialTopic.title);
   const [draftSummary, setDraftSummary] = useState(initialTopic.summary);
   const [draftPrereq, setDraftPrereq] = useState(initialTopic.prerequisiteText ?? "");
+  const [draftOrder, setDraftOrder] = useState(initialTopic.sortOrder);
   const [draftBody, setDraftBody] = useState(initialTopic.bodyMarkdown);
   const [draftState, setDraftState] = useState<"OUTLINE" | "READY">(initialTopic.contentState);
   const [lessonConflict, setLessonConflict] = useState(false);
@@ -207,10 +214,20 @@ export function TopicHubClient({
     }).catch(() => {});
   }, [topic.id, topic.effectivelyArchived, epoch]);
 
+  useEffect(() => {
+    const dialog = companionDialog.current;
+    if (tab !== "materi" && dialog && !dialog.open) dialog.showModal();
+  }, [tab]);
+
   function selectTab(next: HubTab) {
+    if (next === "materi") {
+      companionDialog.current?.close();
+      setPanelExpanded(false);
+    }
     setTab(next);
     const url = new URL(window.location.href);
-    url.searchParams.set("tab", next);
+    if (next === "materi") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", next);
     window.history.replaceState(null, "", url.toString());
   }
 
@@ -255,6 +272,7 @@ export function TopicHubClient({
       setDraftTitle(fresh.title);
       setDraftSummary(fresh.summary);
       setDraftPrereq(fresh.prerequisiteText ?? "");
+      setDraftOrder(fresh.sortOrder);
       setDraftBody(fresh.bodyMarkdown);
       setDraftState(fresh.contentState);
       setLessonConflict(false);
@@ -271,6 +289,7 @@ export function TopicHubClient({
         title: draftTitle,
         summary: draftSummary,
         prerequisiteText: draftPrereq.trim() || null,
+        sortOrder: draftOrder,
         bodyMarkdown: draftBody,
         contentState: draftState,
       },
@@ -539,12 +558,56 @@ export function TopicHubClient({
     }
   }
 
+  function openLessonEditor() {
+    if (editingLesson) return;
+    setDraftTitle(topic.title);
+    setDraftSummary(topic.summary);
+    setDraftPrereq(topic.prerequisiteText ?? "");
+    setDraftOrder(topic.sortOrder);
+    setDraftBody(topic.bodyMarkdown);
+    setDraftState(topic.contentState);
+    setLessonConflict(false);
+    setEditingLesson(true);
+  }
+
+  const primaryBuiltin = topic.illustrations.find(
+    (item): item is HubIllustration & { diagramKey: BuiltinDiagramKey } =>
+      item.kind === "BUILTIN" && item.diagramKey !== null,
+  );
+  const illustrationSection = primaryBuiltin ? splitLesson(topic.bodyMarkdown, "Ilustrasi") : null;
+  const beforeDiagram = illustrationSection?.after ? illustrationSection.before : "";
+  const mainLesson = illustrationSection?.after || topic.bodyMarkdown;
+  const lessonBody = practiceLinks.length ? splitLesson(mainLesson, "Latihan") : { before: mainLesson, after: "" };
+
+  const confirmation = (
+    <ConfirmDialog
+        open={confirmDialog !== null}
+        title={confirmDialog?.title ?? ""}
+        description={confirmDialog?.description ?? ""}
+        confirmLabel={confirmDialog?.confirmLabel}
+        danger
+        busy={busy !== null}
+        onConfirm={() => {
+          if (confirmDialog) void confirmDialog.run();
+        }}
+        onCancel={() => setConfirmDialog(null)}
+      />
+  );
+  const feedbackMessage = feedback ? (
+        <div
+          role={feedback.kind === "error" ? "alert" : "status"}
+          aria-live="polite"
+          className={feedback.kind === "error" ? "alert-error" : "explanation-box"}
+        >
+          {feedback.text}
+        </div>
+      ) : null;
+
   return (
-    <div className="practice-workspace">
-      {/* Header Controls */}
-      <div className="page-header">
+    <div className="practice-workspace study-topic">
+      <div className="page-header lesson-header">
         <p className="muted text-sm">
-          <Link href="/roadmap" className="md-link">Roadmap</Link> › {topic.module.title}
+          <Link href={`/roadmap?moduleId=${topic.moduleId}`} className="md-link">Roadmap</Link> › {topic.module.title}
         </p>
         <div className="row-between" style={{ marginTop: "0.25rem" }}>
           <div className="topic-title-row">
@@ -568,9 +631,14 @@ export function TopicHubClient({
               ))}
             </select>
 
+            <ActionMenu label="Opsi topik">
+              {!topic.effectivelyArchived && (
+                <button type="button" onClick={openLessonEditor}>
+                  <Icon name="notes" /> Edit Materi
+                </button>
+              )}
             <button
               type="button"
-              className={topic.bookmarked ? "btn-secondary" : "btn-ghost"}
               aria-pressed={topic.bookmarked}
               disabled={topic.effectivelyArchived || busy === "topic"}
               onClick={() =>
@@ -580,13 +648,12 @@ export function TopicHubClient({
                 )
               }
             >
-              {topic.bookmarked ? "★ Ditandai" : "☆ Bookmark"}
+              <Icon name="bookmark" /> {topic.bookmarked ? "Hapus bookmark" : "Bookmark"}
             </button>
 
             {!topic.module.archivedAt && (
               <button
                 type="button"
-                className="btn-ghost"
                 disabled={busy === "topic"}
                 onClick={() => {
                   if (topic.archivedAt) {
@@ -604,12 +671,15 @@ export function TopicHubClient({
                   }
                 }}
               >
-                {topic.archivedAt ? "Pulihkan Topik" : "Arsipkan"}
+                <Icon name="archive" /> {topic.archivedAt ? "Pulihkan Topik" : "Arsipkan"}
               </button>
             )}
+
+            </ActionMenu>
           </div>
         </div>
         {topic.summary && <p className="muted">{topic.summary}</p>}
+        {topic.prerequisiteText && <p className="lesson-prerequisite text-sm"><strong>Prasyarat</strong> {topic.prerequisiteText}</p>}
       </div>
 
       {topic.effectivelyArchived && (
@@ -618,62 +688,28 @@ export function TopicHubClient({
         </div>
       )}
 
-      {feedback && (
-        <div
-          role={feedback.kind === "error" ? "alert" : "status"}
-          aria-live="polite"
-          className={feedback.kind === "error" ? "alert-error" : "explanation-box"}
-        >
-          {feedback.text}
-        </div>
-      )}
+      {tab === "materi" && feedbackMessage}
 
-      {/* 5 Tabs */}
-      <div className="tool-tabs" role="tablist" aria-label="Bagian topik">
-        {TAB_ITEMS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            className={tab === item.id ? "tool-tab active" : "tool-tab"}
-            onClick={() => selectTab(item.id)}
-          >
-            {item.label}
-            {item.id === "visual" ? ` (${topic.illustrations.length})` : ""}
-            {item.id === "catatan" ? ` (${topic.notes.length})` : ""}
-            {item.id === "referensi" ? ` (${topic.resources.length})` : ""}
+      <div className="topic-companion-actions" role="group" aria-label="Pendamping materi">
+        <button type="button" className="study-chip" aria-haspopup="dialog" onClick={() => selectTab("checklist")}>
+          <Icon name="check" size={17} /> Checklist
+          {topic.outcomes.length > 0 && <small>{topic.outcomes.filter((outcome) => outcome.checked).length}/{topic.outcomes.length}</small>}
+        </button>
+        <button type="button" className="study-chip" aria-haspopup="dialog" onClick={() => selectTab("catatan")}>
+          <Icon name="notes" size={17} /> Catatan
+        </button>
+        <button type="button" className="study-chip" aria-haspopup="dialog" onClick={() => selectTab("referensi")}>
+          <Icon name="resources" size={17} /> Referensi
+        </button>
+        {(topic.illustrations.length > 0 || !topic.effectivelyArchived) && (
+          <button type="button" className="study-chip" aria-haspopup="dialog" onClick={() => selectTab("visual")}>
+            <Icon name="visual" size={17} /> Visual
           </button>
-        ))}
+        )}
       </div>
 
-      {/* Main Content + Side Panel */}
-      <div className="topic-hub-grid">
-        <div className="practice-workspace">
-          {tab === "materi" && (
-            <section className="practice-card reading-width" aria-labelledby="materi-heading">
-              <div className="row-between">
-                <h2 id="materi-heading">Naskah Materi</h2>
-                {!topic.effectivelyArchived && (
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => {
-                      if (!editingLesson) {
-                        setDraftTitle(topic.title);
-                        setDraftSummary(topic.summary);
-                        setDraftPrereq(topic.prerequisiteText ?? "");
-                        setDraftBody(topic.bodyMarkdown);
-                        setDraftState(topic.contentState);
-                        setLessonConflict(false);
-                      }
-                      setEditingLesson((v) => !v);
-                    }}
-                  >
-                    {editingLesson ? "Batal Edit" : "Edit Materi"}
-                  </button>
-                )}
-              </div>
+      <section className="practice-card reading-width lesson-reading-card" aria-labelledby="materi-heading">
+        <h2 id="materi-heading">{editingLesson ? "Edit materi" : "Naskah materi"}</h2>
 
               {editingLesson ? (
                 <form
@@ -682,7 +718,7 @@ export function TopicHubClient({
                   onKeyDown={(e) => {
                     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
                       e.preventDefault();
-                      void handleSaveLesson();
+                      if (e.currentTarget.reportValidity()) void handleSaveLesson();
                     }
                   }}
                 >
@@ -726,6 +762,12 @@ export function TopicHubClient({
                   <label className="field">
                     <span>Prasyarat (opsional)</span>
                     <input type="text" value={draftPrereq} onChange={(e) => setDraftPrereq(e.target.value)} maxLength={1000} />
+                  </label>
+
+                  <label className="field">
+                    <span>Urutan di modul</span>
+                    <input type="number" required min={0} max={1000000} value={Number.isNaN(draftOrder) ? "" : draftOrder}
+                      onChange={(event) => setDraftOrder(event.target.valueAsNumber)} />
                   </label>
 
                   <div className="segmented" role="tablist" aria-label="Mode editor materi">
@@ -776,39 +818,83 @@ export function TopicHubClient({
                       Materi ini berstatus <strong>Outline</strong> (kerangka belajar awal, belum pelajaran lengkap).
                     </p>
                   )}
-                  {(() => {
-                    const primaryBuiltin = topic.illustrations.find(
-                      (il): il is HubIllustration & { diagramKey: BuiltinDiagramKey } =>
-                        il.kind === "BUILTIN" && il.diagramKey !== null,
-                    );
-                    if (!primaryBuiltin) {
-                      return <SafeMarkdown content={topic.bodyMarkdown} />;
-                    }
-                    const { before, after } = splitMarkdownAfterIllustrationSection(topic.bodyMarkdown);
-                    return (
-                      <>
-                        <SafeMarkdown content={before} />
-                        <div className="embedded-diagram-wrap">
-                          <BuiltinDiagram
-                            diagramKey={primaryBuiltin.diagramKey}
-                            topicSlug={topic.slug}
-                            title={primaryBuiltin.title}
-                            alt={primaryBuiltin.alt}
-                            caption={primaryBuiltin.caption}
-                            source={primaryBuiltin.source}
-                            compact
-                            onOpenVisualTab={() => selectTab("visual")}
-                          />
-                        </div>
-                        {after && <SafeMarkdown content={after} />}
-                      </>
-                    );
-                  })()}
+                  {beforeDiagram && <SafeMarkdown content={beforeDiagram} />}
+                  {primaryBuiltin && beforeDiagram && (
+                    <div className="embedded-diagram-wrap">
+                      <BuiltinDiagram
+                        diagramKey={primaryBuiltin.diagramKey}
+                        topicSlug={topic.slug}
+                        title={primaryBuiltin.title}
+                        alt={primaryBuiltin.alt}
+                        caption={primaryBuiltin.caption}
+                        source={primaryBuiltin.source}
+                        compact
+                        onOpenVisualTab={() => selectTab("visual")}
+                      />
+                    </div>
+                  )}
+                  {lessonBody.before && <SafeMarkdown content={lessonBody.before} />}
+                  {practiceLinks.length > 0 && (
+                    <section className="lesson-practice-card" id="latihan-materi" aria-label="Latihan terkait">
+                      <span className="study-card-icon"><Icon name="practice" /></span>
+                      <div>
+                        <h3>Coba latihan</h3>
+                        {practiceLinks.map((link) => (
+                          <Link key={link.href} href={link.href} className="study-text-link">
+                            {link.label} <Icon name="arrow" size={15} />
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                  {lessonBody.after && <SafeMarkdown content={lessonBody.after} />}
+                  {primaryBuiltin && !beforeDiagram && (
+                    <BuiltinDiagram diagramKey={primaryBuiltin.diagramKey} topicSlug={topic.slug} title={primaryBuiltin.title}
+                      alt={primaryBuiltin.alt} caption={primaryBuiltin.caption} compact onOpenVisualTab={() => selectTab("visual")} />
+                  )}
+                  {tab !== "latihan" && (topic.selfChecks.length > 0 || topic.selfChecksInvalid) && (
+                    <SelfCheckList items={topic.selfChecks} invalid={topic.selfChecksInvalid} />
+                  )}
                 </>
               )}
-            </section>
-          )}
+      </section>
 
+      {relatedTopics.length > 0 && (
+        <details className="practice-card study-disclosure reading-width">
+          <summary><Icon name="learn" /> Topik lain di modul ini <Icon name="chevron" size={16} /></summary>
+          <ul className="compact-list">
+            {relatedTopics.map((related) => (
+              <li key={related.id}><Link href={`/learn/${related.id}`} className="topic-row-title text-sm">{related.title}</Link></li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <dialog
+        ref={companionDialog}
+        className="lesson-dialog"
+        data-panel={tab}
+        data-expanded={panelExpanded}
+        aria-labelledby="companion-title"
+        onCancel={(event) => { event.preventDefault(); selectTab("materi"); }}
+        onClick={(event) => { if (event.target === event.currentTarget) selectTab("materi"); }}
+      >
+        {tab !== "materi" && (
+          <div className="lesson-dialog-content">
+            <header className="lesson-dialog-header">
+              <h2 id="companion-title">{COMPANION_TITLES[tab]}</h2>
+              <div className="lesson-dialog-actions">
+                <button type="button" className="btn-secondary" onClick={() => setPanelExpanded((expanded) => !expanded)}>
+                  <Icon name={panelExpanded ? "collapse" : "expand"} size={17} />
+                  {panelExpanded ? "Kecilkan panel" : "Layar penuh"}
+                </button>
+                <button type="button" className="icon-btn" aria-label="Tutup panel materi"
+                  onClick={() => selectTab("materi")}><Icon name="close" /></button>
+              </div>
+            </header>
+            <div className="lesson-dialog-body">
+              {feedbackMessage}
+              {confirmation}
           {tab === "visual" && (
             <section className="practice-card" aria-labelledby="visual-heading">
               <div className="row-between">
@@ -1055,7 +1141,7 @@ export function TopicHubClient({
             <section className="practice-card" aria-labelledby="topic-res-heading">
               <div className="row-between">
                 <h2 id="topic-res-heading">Referensi Topik Ini</h2>
-                <Link href="/resources" className="md-link text-sm">Lihat 24 referensi global resmi</Link>
+                <Link href="/resources" className="md-link text-sm">Lihat semua referensi</Link>
               </div>
 
               {!topic.effectivelyArchived && (
@@ -1160,10 +1246,7 @@ export function TopicHubClient({
               <SelfCheckList items={topic.selfChecks} invalid={topic.selfChecksInvalid} />
             </div>
           )}
-        </div>
-
-        {/* Side Panel: Outcome Checklist, Prerequisites, Related Topics */}
-        <aside className="practice-workspace" aria-label="Panel pendamping topik">
+          {tab === "checklist" && (
           <section className="practice-card" aria-labelledby="outcomes-heading">
             <h2 id="outcomes-heading">Saya mampu</h2>
             <p className="muted text-sm">
@@ -1219,42 +1302,13 @@ export function TopicHubClient({
             )}
           </section>
 
-          {topic.prerequisiteText && (
-            <section className="practice-card" aria-labelledby="prereq-heading">
-              <h2 id="prereq-heading">Prasyarat</h2>
-              <p className="muted text-sm">{topic.prerequisiteText}</p>
-            </section>
           )}
+            </div>
+          </div>
+        )}
+      </dialog>
 
-          {relatedTopics.length > 0 && (
-            <section className="practice-card" aria-labelledby="related-heading">
-              <h2 id="related-heading">Topik Lain di Modul Ini</h2>
-              <ul className="compact-list">
-                {relatedTopics.map((rel) => (
-                  <li key={rel.id}>
-                    <Link href={`/learn/${rel.id}`} className="topic-row-title text-sm">
-                      {rel.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </aside>
-      </div>
-
-      <ConfirmDialog
-        open={confirmDialog !== null}
-        title={confirmDialog?.title ?? ""}
-        description={confirmDialog?.description ?? ""}
-        confirmLabel={confirmDialog?.confirmLabel}
-        danger
-        busy={busy !== null}
-        onConfirm={() => {
-          if (confirmDialog) void confirmDialog.run();
-        }}
-        onCancel={() => setConfirmDialog(null)}
-      />
+      {tab === "materi" && confirmation}
     </div>
   );
 }

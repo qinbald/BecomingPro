@@ -66,12 +66,9 @@ export default async function RoadmapPage({ searchParams }: { searchParams: Sear
   }));
 
   return (
-    <WorkspaceShell theme={settings.theme} epoch={settings.workspaceEpoch}>
+    <WorkspaceShell theme={settings.theme}>
       <div className="page-header">
         <h1>Roadmap Kurikulum</h1>
-        <p className="muted">
-          14 modul terurut dengan status belajar mandiri, checklist kompetensi, dan pengelolaan modul/topik.
-        </p>
       </div>
 
       <RoadmapClient

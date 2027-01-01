@@ -59,12 +59,9 @@ export default async function LibraryPage() {
   );
 
   return (
-    <WorkspaceShell theme={settings.theme} epoch={settings.workspaceEpoch}>
+    <WorkspaceShell theme={settings.theme}>
       <div className="page-header">
         <h1>Perpustakaan Materi</h1>
-        <p className="muted">
-          Jelajahi 10 materi fondasi siap baca dan 80 kerangka (outline) untuk dipelajari dan dikembangkan.
-        </p>
       </div>
 
       <LibraryClient

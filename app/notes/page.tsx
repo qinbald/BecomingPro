@@ -40,7 +40,7 @@ export default async function NotesPage({ searchParams }: { searchParams: Search
   }));
 
   return (
-    <WorkspaceShell theme={settings.theme} epoch={settings.workspaceEpoch}>
+    <WorkspaceShell theme={settings.theme}>
       <div className="page-header">
         <h1>Catatan Pribadi</h1>
         <p className="muted">

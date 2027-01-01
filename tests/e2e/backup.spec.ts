@@ -25,6 +25,7 @@ test("menjalankan alur ekspor, pratinjau, batal, konfirmasi, restore, reload, da
     // 1. Open /settings, verify real storage metrics, save theme + timezone
     await page.goto(`${origin}/settings`);
     await expect(page.getByRole("heading", { name: "Pengaturan & Keamanan Data", level: 1 })).toBeVisible();
+    await page.getByText("Informasi Aplikasi & Penggunaan Penyimpanan", { exact: true }).click();
     await expect(page.getByText("Ukuran berkas SQLite")).toBeVisible();
     await expect(page.getByText("Penggunaan gambar lokal")).toBeVisible();
 
@@ -51,6 +52,7 @@ test("menjalankan alur ekspor, pratinjau, batal, konfirmasi, restore, reload, da
     expect(mdExport.text).toContain("# Catatan awal sebelum backup");
 
     // 3. Download backup via /settings UI
+    await page.getByText("Data & Cadangan", { exact: true }).click();
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       page.getByRole("button", { name: "Unduh Cadangan JSON" }).click(),

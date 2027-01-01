@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { RESOURCE_TYPE_LABELS } from "../../lib/learning/labels";
 import { RESOURCE_TYPES } from "../../lib/schemas/capture";
 import { ConfirmDialog } from "../ui/confirm-dialog";
+import { Icon } from "../ui/icons";
 
 export type ResourceItem = {
   id: string;
@@ -203,9 +204,10 @@ export function ResourcesClient({
   return (
     <div className="practice-workspace">
       <section className="practice-card" aria-label="Filter referensi">
-        <div className="filter-bar">
-          <label className="field">
-            <span>Cari referensi</span>
+        <div className="study-toolbar">
+          <label className="field study-search-field">
+            <Icon name="search" />
+            <span className="sr-only">Cari referensi</span>
             <input
               type="search"
               value={search}
@@ -213,6 +215,9 @@ export function ResourcesClient({
               placeholder="RFC, Cisco, MikroTik, Wireshark…"
             />
           </label>
+          <details className="study-filter">
+            <summary className="btn-secondary"><Icon name="filter" /> Filter</summary>
+            <div className="study-filter-content">
           <label className="field">
             <span>Asal sumber</span>
             <select value={originFilter} onChange={(e) => setOriginFilter(e.target.value as "" | "BUILTIN" | "USER")}>
@@ -250,6 +255,8 @@ export function ResourcesClient({
             <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
             <span>Arsip</span>
           </label>
+            </div>
+          </details>
           <button
             type="button"
             className="btn-primary"

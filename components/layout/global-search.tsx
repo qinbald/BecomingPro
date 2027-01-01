@@ -35,16 +35,14 @@ export function GlobalSearch() {
   const [results, setResults] = useState<SearchResponse | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const onGlobalKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setOpen((prev) => !prev);
-      } else if (event.key === "Escape" && open) {
-        event.preventDefault();
-        setOpen(false);
-        triggerRef.current?.focus();
+        if (open) closeModal();
+        else setOpen(true);
       }
     };
     window.addEventListener("keydown", onGlobalKey);
@@ -52,8 +50,9 @@ export function GlobalSearch() {
   }, [open]);
 
   useEffect(() => {
-    if (open) {
-      setTimeout(() => inputRef.current?.focus(), 0);
+    if (open && dialogRef.current && !dialogRef.current.open) {
+      dialogRef.current.showModal();
+      inputRef.current?.focus();
     }
   }, [open]);
 
@@ -101,8 +100,9 @@ export function GlobalSearch() {
   }
 
   function closeModal() {
+    dialogRef.current?.close();
     setOpen(false);
-    triggerRef.current?.focus();
+    requestAnimationFrame(() => triggerRef.current?.focus());
   }
 
   const totalMatches = results
@@ -117,21 +117,38 @@ export function GlobalSearch() {
         className="search-trigger"
         onClick={() => setOpen(true)}
         aria-label="Buka pencarian global (Ctrl+K)"
+        aria-haspopup="dialog"
+        title="Cari (Ctrl+K)"
       >
         <Icon name="search" size={16} />
-        <span className="search-trigger-text">Cari materi, catatan, referensi…</span>
+        <span className="search-trigger-text">Cari</span>
         <kbd className="search-kbd">Ctrl+K</kbd>
       </button>
 
       {open && (
-        <div className="modal-backdrop" onClick={closeModal}>
-          <div
-            className="search-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Pencarian global NetPath"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <dialog
+          ref={dialogRef}
+          className="search-dialog"
+          aria-label="Pencarian global NetPath"
+          onCancel={(event) => { event.preventDefault(); closeModal(); }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              closeModal();
+              return;
+            }
+            if (event.key !== "Tab") return;
+            const controls = event.currentTarget.querySelectorAll<HTMLElement>("input, button, a[href]");
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+              event.preventDefault();
+              (event.shiftKey ? last : first)?.focus();
+            }
+          }}
+          onClick={(event) => { if (event.target === event.currentTarget) closeModal(); }}
+        >
+          <div className="search-dialog-content">
             <div className="search-input-row">
               <Icon name="search" size={18} />
               <label htmlFor="global-search-input" className="sr-only">Kata kunci pencarian</label>
@@ -240,7 +257,7 @@ export function GlobalSearch() {
               )}
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

@@ -18,6 +18,14 @@ export function Icon({
     | "pin"
     | "external"
     | "check"
+    | "tools"
+    | "arrow"
+    | "more"
+    | "filter"
+    | "chevron"
+    | "visual"
+    | "expand"
+    | "collapse"
     | "archive";
   size?: number;
 }) {
@@ -34,6 +42,22 @@ export function Icon({
   };
 
   switch (name) {
+    case "tools":
+      return <svg {...common}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>;
+    case "arrow":
+      return <svg {...common}><path d="M4 12h15m-6-6 6 6-6 6" /></svg>;
+    case "more":
+      return <svg {...common}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>;
+    case "filter":
+      return <svg {...common}><path d="M4 7h16M7 12h10m-7 5h4" /></svg>;
+    case "chevron":
+      return <svg {...common}><path d="m6 9 6 6 6-6" /></svg>;
+    case "visual":
+      return <svg {...common}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="9" r="1" /><path d="m3 17 5-4 4 3 5-6 4 4" /></svg>;
+    case "expand":
+      return <svg {...common}><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" /></svg>;
+    case "collapse":
+      return <svg {...common}><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5" /></svg>;
     case "dashboard":
       return (
         <svg {...common}>

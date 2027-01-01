@@ -1,6 +1,8 @@
 # NetPath Practical
 
-NetPath adalah ruang belajar jaringan lokal untuk satu pengguna yang menggabungkan pelacak progres kurikulum (`/` Dashboard, `/roadmap`), perpustakaan materi & diagram konseptual (`/learn`, `/learn/[topicId]` dengan 5 tab Materi/Visual/Catatan/Referensi/Latihan), catatan pribadi Markdown (`/notes`), referensi resmi & pribadi (`/resources`), pencarian global (`Ctrl+K`), latihan interaktif IPv4 Subnet Lab & Packet Journey (`/practice`), serta keamanan data & cadangan JSON portabel (`/settings`). Lihat [kontrak API Phase 1A](docs/phase-1a-api.md), [kontrak API Phase 1B](docs/phase-1b-api.md), [kontrak & gate Phase 1C](docs/phase-1c-practice.md), dan [kontrak API Phase 1D](docs/phase-1d-api.md).
+NetPath adalah ruang belajar jaringan lokal untuk satu pengguna. **Beranda** menampilkan topik untuk dilanjutkan dan progres. **Roadmap** menampilkan urutan modul dan peta alur yang bisa dibuka sesuai kebutuhan. **Materi** menampilkan kartu pelajaran siap baca, outline dan jalur pemula. Di halaman topik, checklist, visual, catatan dan referensi dibuka sebagai panel pendamping. Menu **Alat** membuka Catatan, Referensi, dan Latihan. Gunakan **Ctrl+K** untuk pencarian global dan ikon **Pengaturan** untuk tema, waktu, penyimpanan serta Data & Cadangan.
+
+[Rancangan antarmuka](docs/learning-ui-design.md) · [Kontrak 1A](docs/phase-1a-api.md) · [Kontrak 1B](docs/phase-1b-api.md) · [Kontrak 1C](docs/phase-1c-practice.md) · [Kontrak 1D](docs/phase-1d-api.md)
 
 ## Run locally
 

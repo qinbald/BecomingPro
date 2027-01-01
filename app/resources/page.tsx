@@ -49,7 +49,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
   }));
 
   return (
-    <WorkspaceShell theme={settings.theme} epoch={settings.workspaceEpoch}>
+    <WorkspaceShell theme={settings.theme}>
       <div className="page-header">
         <h1>Sumber Belajar &amp; Referensi</h1>
         <p className="muted">

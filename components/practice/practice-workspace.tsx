@@ -45,7 +45,7 @@ export function PracticeWorkspace({
           <span>
             Latihan terkait materi: <strong>{linkedTopic.title}</strong>
           </span>
-          <Link href={`/learn/${linkedTopic.id}`} className="md-link">
+          <Link href={`/learn/${linkedTopic.id}#latihan-materi`} className="md-link">
             Kembali ke materi
           </Link>
         </div>

@@ -23,7 +23,7 @@ export default async function SettingsPage() {
   }
 
   return (
-    <WorkspaceShell theme={overview?.theme ?? "dark"} epoch={overview?.workspaceEpoch}>
+    <WorkspaceShell theme={overview?.theme ?? "dark"}>
       <div className="page-header">
         <h1>Pengaturan &amp; Keamanan Data</h1>
         <p className="muted">

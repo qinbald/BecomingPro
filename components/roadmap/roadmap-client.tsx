@@ -6,6 +6,8 @@ import { STATUS_OPTIONS } from "../../lib/learning/labels";
 import { buildLearningPathData } from "../../lib/learning/path-map";
 import { getProgress, type LearningStatus } from "../../lib/learning/progress";
 import { LearningPathDiagram } from "../learning/learning-path-diagram";
+import { ActionMenu } from "../ui/action-menu";
+import { Icon } from "../ui/icons";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 
 export type RoadmapOutcome = {
@@ -63,7 +65,11 @@ export function RoadmapClient({
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     if (initialModuleId) initial[initialModuleId] = true;
-    else if (initialModules[0]) initial[initialModules[0].id] = true;
+    else {
+      const current = initialModules.find((module) => module.topics.some((topic) => topic.id === continueTopicId));
+      const firstActive = current ?? initialModules.find((module) => !module.archivedAt);
+      if (firstActive) initial[firstActive.id] = true;
+    }
     return initial;
   });
   const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>({});
@@ -412,23 +418,12 @@ export function RoadmapClient({
 
   return (
     <div className="practice-workspace">
-      <LearningPathDiagram
-        data={learningPathData}
-        defaultView="modules"
-        onFocusModule={focusModuleInList}
-      />
-
-      <div className="explanation-box">
-        <p className="text-sm">
-          Status <strong>Dikuasai</strong> adalah penilaian mandiri Anda dan tidak naik otomatis dari centang checklist. Anda dapat mengubah status ke arah mana pun kapan saja.
-        </p>
-      </div>
-
       {/* Filter & Add Module */}
       <section className="practice-card" aria-label="Filter roadmap">
-        <div className="filter-bar">
-          <label className="field">
-            <span>Cari judul topik</span>
+        <div className="study-toolbar">
+          <label className="field study-search-field">
+            <Icon name="search" />
+            <span className="sr-only">Cari judul topik</span>
             <input
               type="search"
               value={search}
@@ -436,6 +431,9 @@ export function RoadmapClient({
               placeholder="Contoh: VLAN, ARP, subnet…"
             />
           </label>
+          <details className="study-filter">
+            <summary className="btn-secondary"><Icon name="filter" /> Filter{statusFilter || showArchived ? " aktif" : ""}</summary>
+            <div className="study-filter-content">
           <label className="field">
             <span>Filter status</span>
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
@@ -445,7 +443,7 @@ export function RoadmapClient({
               ))}
             </select>
           </label>
-          <label className="check-row" style={{ paddingBottom: "0.55rem" }}>
+          <label className="check-row">
             <input
               type="checkbox"
               checked={showArchived}
@@ -453,12 +451,17 @@ export function RoadmapClient({
             />
             <span>Tampilkan arsip</span>
           </label>
+            </div>
+          </details>
           <button
             type="button"
-            className="btn-primary"
+            className="icon-btn"
+            aria-label={showAddModule ? "Tutup form modul" : "Tambah modul"}
+            title={showAddModule ? "Tutup form modul" : "Tambah modul"}
+            aria-expanded={showAddModule}
             onClick={() => setShowAddModule((v) => !v)}
           >
-            {showAddModule ? "Tutup Form Modul" : "+ Tambah Modul"}
+            <Icon name={showAddModule ? "close" : "plus"} />
           </button>
         </div>
 
@@ -497,6 +500,16 @@ export function RoadmapClient({
         )}
       </section>
 
+      <details className="practice-card study-disclosure">
+        <summary><Icon name="roadmap" /> Peta alur belajar <Icon name="chevron" size={16} /></summary>
+        <LearningPathDiagram
+        data={learningPathData}
+        defaultView="modules"
+        onFocusModule={focusModuleInList}
+      />
+      </details>
+      <p className="muted text-sm">Checklist dan status belajar dapat diperbarui secara mandiri.</p>
+
       {/* Module Accordions */}
       {visibleModules.length === 0 ? (
         <div className="empty-state">
@@ -509,16 +522,17 @@ export function RoadmapClient({
           const isOpen = Boolean(expandedModules[mod.id] || needle || statusFilter);
 
           return (
-            <section key={mod.id} id={`roadmap-mod-${mod.id}`} className="practice-card" aria-labelledby={`mod-${mod.id}`}>
+            <section key={mod.id} id={`roadmap-mod-${mod.id}`} className="practice-card roadmap-module-card" aria-labelledby={`mod-${mod.id}`}>
               <div className="row-between">
                 <button
                   type="button"
-                  className="btn-ghost"
+                  className="roadmap-module-toggle"
                   aria-expanded={isOpen}
                   onClick={() => setExpandedModules((prev) => ({ ...prev, [mod.id]: !isOpen }))}
                   style={{ textAlign: "left", flex: "1 1 16rem" }}
                 >
-                  <strong id={`mod-${mod.id}`}>{mod.title}</strong>{" "}
+                  <span className="study-card-icon"><Icon name="roadmap" /></span>
+                  <strong id={`mod-${mod.id}`}>{mod.title}</strong> <Icon name="chevron" size={16} />
                   <span className="muted text-sm mono">
                     ({progress.understoodCount}/{progress.activeCount} dikuasai
                     {progress.progressPercent !== null ? ` · ${progress.progressPercent}%` : ""})
@@ -526,7 +540,7 @@ export function RoadmapClient({
                   {mod.archivedAt && <span className="badge-amber" style={{ marginInlineStart: "0.5rem" }}>Terarsip</span>}
                 </button>
 
-                <div className="row-inline">
+                <ActionMenu label={`Opsi modul ${mod.title}`}>
                   {!mod.archivedAt && (
                     <button
                       type="button"
@@ -550,10 +564,10 @@ export function RoadmapClient({
                   >
                     {mod.archivedAt ? "Pulihkan" : "Arsipkan"}
                   </button>
-                </div>
+                </ActionMenu>
               </div>
 
-              {mod.summary && <p className="muted text-sm">{mod.summary}</p>}
+              {isOpen && mod.summary && <p className="muted text-sm">{mod.summary}</p>}
               <div className="progress-track" aria-hidden="true">
                 <div className="progress-fill" style={{ width: `${progress.progressPercent ?? 0}%` }} />
               </div>
@@ -659,14 +673,13 @@ export function RoadmapClient({
                               )}
 
                               {!mod.archivedAt && (
-                                <button
-                                  type="button"
-                                  className="chip-btn"
-                                  disabled={busyId === topic.id}
-                                  onClick={() => void handleArchiveTopic(topic)}
-                                >
-                                  {topic.archivedAt ? "Pulihkan" : "Arsipkan"}
-                                </button>
+                                <ActionMenu label={`Opsi topik ${topic.title}`}>
+                                  {!topic.archivedAt && <Link href={`/learn/${topic.id}`}>Buka untuk menyunting</Link>}
+                                  <button type="button" disabled={busyId === topic.id}
+                                    onClick={() => void handleArchiveTopic(topic)}>
+                                    {topic.archivedAt ? "Pulihkan" : "Arsipkan"}
+                                  </button>
+                                </ActionMenu>
                               )}
                             </div>
                           </div>

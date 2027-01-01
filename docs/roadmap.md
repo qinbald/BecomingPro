@@ -25,3 +25,22 @@ Integrasi UI/UX Final MVP telah selesai untuk seluruh 8 rute halaman (`/` Dashbo
 | 1D | P08 settings, storage usage, portable JSON export/preview/restore & recovery (backend + UI) | Verified |
 | MVP Release | Integrasi penuh P01–P08 & T01–T14 (desktop 1440px, mobile 390px, aksesibilitas, round-trip terisolasi) | Verified — siap review akhir pemilik |
 | Content Batch 01 | Networking Fundamentals, 11 topik existing | Gate 1 — persetujuan sebelum apply personal |
+
+## Penyederhanaan antarmuka belajar
+
+Navigasi utama sekarang berisi Beranda, Roadmap, dan Materi. [Rancangan kartu dan interaksi](learning-ui-design.md) mencatat hierarki tampilan, panel pendamping dan keadaan layar sempit. Peta alur tersedia dari Roadmap. Tema, penyimpanan dan Data & Cadangan dapat ditemukan dari Pengaturan.
+
+| PRD | Cakupan perubahan |
+| --- | --- |
+| P01–P02 | Lanjut Belajar, progres aktual, review ketika ada isinya, dan pengelolaan modul dari menu kontekstual. |
+| P03 | Kartu materi siap baca, daftar outline terpisah, bacaan dengan diagram inline dan panel pendamping. |
+| P04–P07 | Catatan dibuka saat dipilih, filter referensi dilipat, kartu latihan terkait, dan pencarian keyboard dalam dialog. |
+| P08 | Preferensi dan cadangan dikelompokkan. Cakupan perbaikan ini berada pada antarmuka. |
+
+Verifikasi antarmuka memakai Edge dan SQLite terisolasi. `pnpm.cmd lint`, `pnpm.cmd typecheck`, `pnpm.cmd build`, 81 unit test, dan 8 Playwright E2E lulus. Perjalanan browser mencakup materi, checklist, gambar, catatan, referensi, pencarian, latihan, backup/restore, fokus keyboard, dan cek overflow di 390, 768, 1280, serta 1440 px. [Pratinjau hasil render](learning-ui-design.md#pratinjau-yang-dirender-aplikasi).
+
+Integrasi SQLite lulus 16/16 dengan `pnpm.cmd test:integration --maxWorkers=1`. Konfigurasi worker default menghasilkan 15/16 karena skenario migrasi dan seed ulang melewati timeout 30 detik. Build produksi berhasil setelah cache Webpack dipindahkan ke direktori uji dan build diulang.
+
+Gate berikutnya adalah review tampilan dengan pemilik. Risiko jalur recovery pada workspace yang melampaui batas metadata memerlukan pekerjaan data safety terpisah.
+
+P03 / T14 — Panel Visual diperlebar dan panel pendamping mendukung layar penuh. Lint, build produksi, dan E2E `mvp-journey` lulus. Diagram topologi diuji tanpa geser horizontal pada 768 dan 1280 px, serta pada 390 px dalam mode layar penuh. [Pratinjau topologi](learning-ui-preview/topologi-panel-lebar.png).

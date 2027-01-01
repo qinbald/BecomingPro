@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { RESTORE_CONFIRMATION_PHRASE, type BackupCounts } from "../../lib/schemas/backup";
 import type { Theme } from "../../lib/schemas/settings";
+import { Icon } from "../ui/icons";
 
 export type SettingsOverviewData = {
   appVersion: string;
@@ -330,8 +331,8 @@ export function SettingsWorkspace({ initial }: { initial: SettingsOverviewData }
         </form>
       </section>
 
-      <section className="practice-card" aria-labelledby="storage-heading">
-        <h2 id="storage-heading">Informasi Aplikasi &amp; Penggunaan Penyimpanan</h2>
+      <details className="practice-card study-disclosure">
+        <summary>Informasi Aplikasi &amp; Penggunaan Penyimpanan <Icon name="chevron" size={16} /></summary>
         <dl className="result-grid">
           <div>
             <dt>Versi aplikasi</dt>
@@ -373,9 +374,11 @@ export function SettingsWorkspace({ initial }: { initial: SettingsOverviewData }
           <div><dt>Sumber (aktif / total)</dt><dd className="mono">{overview.counts.activeResources} / {overview.counts.resources}</dd></div>
           <div><dt>Ilustrasi / Gambar</dt><dd className="mono">{overview.counts.illustrations} / {overview.counts.images}</dd></div>
         </dl>
-      </section>
+      </details>
 
-      <section className="practice-card" aria-labelledby="backup-heading">
+      <details className="practice-card study-disclosure settings-backup">
+        <summary>Data &amp; Cadangan <Icon name="chevron" size={16} /></summary>
+        <section aria-labelledby="backup-heading" className="practice-workspace">
         <div className="practice-card-header">
           <div>
             <h2 id="backup-heading">Cadangan &amp; Pemulihan Portabel (JSON)</h2>
@@ -512,7 +515,8 @@ export function SettingsWorkspace({ initial }: { initial: SettingsOverviewData }
             </div>
           </div>
         )}
-      </section>
+        </section>
+      </details>
     </div>
   );
 }
