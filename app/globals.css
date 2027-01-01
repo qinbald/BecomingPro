@@ -1746,3 +1746,367 @@ body {
   border: 1px solid var(--border);
   background: var(--surface);
 }
+
+/* Interactive Diagrams & Learning Path Map */
+.chip-btn-active {
+  background: var(--accent-solid);
+  color: var(--accent-solid-text);
+  border-color: var(--accent-solid);
+  font-weight: 600;
+}
+
+.diag-interactive {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.diag-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.diag-clickable {
+  cursor: pointer;
+}
+
+.diag-clickable:hover .node-box,
+.diag-clickable:focus-visible .node-box {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.node-selected {
+  fill: var(--surface-subtle);
+  stroke: var(--accent);
+  stroke-width: 2.75;
+}
+
+.edge-done {
+  stroke: var(--ok-text);
+  stroke-width: 3.5;
+}
+
+.diag-inspector {
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.diag-inspector p {
+  margin: 0;
+}
+
+.embedded-diagram-wrap {
+  margin-block: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.diagram-card-embedded {
+  background: var(--background);
+}
+
+/* Learning Path Interactive Map */
+.lmap-section {
+  gap: 1rem;
+}
+
+.lmap-orientation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 52rem) {
+  .lmap-orientation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lmap-orient-card {
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.55rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.lmap-orient-current {
+  border-color: var(--accent);
+  background: var(--surface-subtle);
+}
+
+.lmap-orient-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.lmap-tag-start {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.lmap-tag-current {
+  background: var(--accent-solid);
+  color: var(--accent-solid-text);
+}
+
+.lmap-tag-next {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.lmap-orient-title {
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+  font-size: 0.95rem;
+  overflow-wrap: break-word;
+}
+
+.lmap-orient-title:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.lmap-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.lmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.lmap-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.lmap-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+}
+
+.lmap-dot-ok { background: var(--ok-text); }
+.lmap-dot-progress { background: var(--accent); }
+.lmap-dot-review { background: var(--warn-text); }
+.lmap-dot-idle { background: var(--border); }
+
+.learning-map-svg {
+  display: block;
+  margin-inline: auto;
+}
+
+.lmap-edge {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+
+.lmap-edge-ok {
+  stroke: var(--ok-text);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.lmap-edge-active {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.lmap-node-group {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.lmap-dimmed {
+  opacity: 0.32;
+}
+
+.lmap-node-box {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.75;
+}
+
+.lmap-node-ok {
+  stroke: var(--ok-text);
+}
+
+.lmap-node-progress {
+  stroke: var(--accent);
+}
+
+.lmap-node-review {
+  stroke: var(--warn-text);
+}
+
+.lmap-node-current {
+  fill: var(--surface-subtle);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.lmap-node-selected {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 0.25rem rgba(96, 165, 250, 0.35));
+}
+
+.lmap-node-group:hover .lmap-node-box,
+.lmap-node-group:focus-visible .lmap-node-box {
+  stroke: var(--accent);
+  stroke-width: 2.75;
+}
+
+.lmap-step-num {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.lmap-step-icon {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+
+.lmap-step-icon.lmap-node-ok { fill: var(--ok-text); }
+.lmap-step-icon.lmap-node-progress { fill: var(--accent); }
+.lmap-step-icon.lmap-node-review { fill: var(--warn-text); }
+
+.lmap-node-title {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.lmap-node-sub {
+  fill: var(--muted);
+  font-size: 10.5px;
+}
+
+.lmap-pill-current {
+  fill: var(--accent-solid);
+}
+
+.lmap-pill-start {
+  fill: var(--ok-bg);
+  stroke: var(--ok-text);
+  stroke-width: 1;
+}
+
+.lmap-pill-next {
+  fill: var(--warn-bg);
+  stroke: var(--warn-text);
+  stroke-width: 1;
+}
+
+.lmap-pill-text {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  fill: var(--text);
+}
+
+.lmap-pill-current + .lmap-pill-text {
+  fill: var(--accent-solid-text);
+}
+
+.lmap-inspector {
+  padding: 0.95rem 1.05rem;
+  border-radius: 0.6rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.lmap-inspector h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 650;
+}
+
+.lmap-inspector p {
+  margin: 0;
+}
+
+.lmap-prereq-hint {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.45rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.lmap-inline-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lmap-topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.lmap-topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.5rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.lmap-topic-chip:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.lmap-chip-icon {
+  font-weight: 700;
+}

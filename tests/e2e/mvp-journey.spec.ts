@@ -21,11 +21,13 @@ test("T13 & T14: perjalanan penuh MVP dari Dashboard hingga Backup/Restore teris
       if (!request.url().startsWith(origin + "/")) externalRequests.push(request.url());
     });
 
-    // 1. Dashboard (fresh seed: 0/90 understood, 0% progress, Continue ready)
+    // 1. Dashboard (fresh seed: 0/90 understood, 0% progress, Continue ready, Learning Path Map visible)
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}/`);
     await expect(page.getByRole("heading", { name: "Ruang belajar jaringan", level: 1 })).toBeVisible();
     await expect(page.getByText("0 / 90")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Peta Alur Belajar Interaktif" })).toBeVisible();
+    await expect(page.locator(".learning-map-svg")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("01-dashboard-desktop-1440.png"), fullPage: false });
 
     // 2. Roadmap -> filter & open Subnetting IPv4
@@ -34,13 +36,17 @@ test("T13 & T14: perjalanan penuh MVP dari Dashboard hingga Backup/Restore teris
     await page.screenshot({ path: testInfo.outputPath("02-roadmap-desktop-1440.png"), fullPage: false });
 
     await page.getByLabel("Cari judul topik").fill("Subnetting IPv4");
-    await page.getByRole("link", { name: "Subnetting IPv4" }).click();
+    await page.getByRole("link", { name: "Subnetting IPv4" }).first().click();
     await expect(page).toHaveURL(/\/learn\/[0-9a-f-]+$/);
     const subnetTopicUrl = page.url();
     await expect(page.getByRole("heading", { name: "Subnetting IPv4", level: 1 })).toBeVisible();
     // Verify tilde-fenced ASCII diagram renders cleanly as <pre> without raw ~~~ tokens
     await expect(page.locator(".safe-markdown pre.md-pre")).toBeVisible();
-    await expect(page.locator(".safe-markdown")).not.toContainText("~~~");
+    await expect(page.locator("section[aria-labelledby='materi-heading']")).not.toContainText("~~~");
+    // Verify interactive illustration is embedded directly on the Materi tab and responds to clicks
+    await expect(page.locator(".embedded-diagram-wrap .diagram-svg")).toBeVisible();
+    await page.locator(".embedded-diagram-wrap").getByRole("button", { name: "8 blok /27" }).click();
+    await expect(page.locator(".embedded-diagram-wrap")).toContainText("30 host");
 
     // 3. Topic Hub: Materi, Visual (builtin SVG + upload local PNG image), Checklist, Status belajar
     await page.getByRole("tab", { name: /Visual/ }).click();

@@ -173,7 +173,7 @@ export function buildLearningPathData(
     const inProgressTopics = mod.topics.filter((t) => t.status === "IN_PROGRESS").length;
     const reviewTopics = mod.topics.filter((t) => t.status === "REVIEW").length;
     const readyTopics = mod.topics.filter((t) => t.contentState === "READY").length;
-    const progressPercent = getProgress(understoodTopics, totalTopics);
+    const progressPercent = getProgress(mod.topics).progressPercent;
 
     let state: LearningStatus = "NOT_STARTED";
     if (totalTopics > 0 && understoodTopics === totalTopics) state = "UNDERSTOOD";

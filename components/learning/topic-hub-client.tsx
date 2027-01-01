@@ -96,6 +96,42 @@ const TAB_ITEMS: { id: HubTab; label: string }[] = [
   { id: "latihan", label: "Latihan" },
 ];
 
+function splitMarkdownAfterIllustrationSection(markdown: string): { before: string; after: string } {
+  const lines = markdown.replaceAll("\r\n", "\n").split("\n");
+  let fenceChar: string | null = null;
+  let seenIllustrationHeading = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (fenceChar) {
+      if (trimmed.startsWith(fenceChar)) fenceChar = null;
+      continue;
+    }
+    if (trimmed.startsWith("```")) {
+      fenceChar = "```";
+      continue;
+    }
+    if (trimmed.startsWith("~~~")) {
+      fenceChar = "~~~";
+      continue;
+    }
+
+    if (!seenIllustrationHeading && /^##\s+Ilustrasi\b/i.test(trimmed)) {
+      seenIllustrationHeading = true;
+      continue;
+    }
+
+    if (seenIllustrationHeading && /^##\s+/.test(trimmed)) {
+      return {
+        before: lines.slice(0, i).join("\n"),
+        after: lines.slice(i).join("\n"),
+      };
+    }
+  }
+
+  return { before: markdown, after: "" };
+}
+
 export function TopicHubClient({
   epoch,
   timezone,
@@ -740,7 +776,34 @@ export function TopicHubClient({
                       Materi ini berstatus <strong>Outline</strong> (kerangka belajar awal, belum pelajaran lengkap).
                     </p>
                   )}
-                  <SafeMarkdown content={topic.bodyMarkdown} />
+                  {(() => {
+                    const primaryBuiltin = topic.illustrations.find(
+                      (il): il is HubIllustration & { diagramKey: BuiltinDiagramKey } =>
+                        il.kind === "BUILTIN" && il.diagramKey !== null,
+                    );
+                    if (!primaryBuiltin) {
+                      return <SafeMarkdown content={topic.bodyMarkdown} />;
+                    }
+                    const { before, after } = splitMarkdownAfterIllustrationSection(topic.bodyMarkdown);
+                    return (
+                      <>
+                        <SafeMarkdown content={before} />
+                        <div className="embedded-diagram-wrap">
+                          <BuiltinDiagram
+                            diagramKey={primaryBuiltin.diagramKey}
+                            topicSlug={topic.slug}
+                            title={primaryBuiltin.title}
+                            alt={primaryBuiltin.alt}
+                            caption={primaryBuiltin.caption}
+                            source={primaryBuiltin.source}
+                            compact
+                            onOpenVisualTab={() => selectTab("visual")}
+                          />
+                        </div>
+                        {after && <SafeMarkdown content={after} />}
+                      </>
+                    );
+                  })()}
                 </>
               )}
             </section>
@@ -752,7 +815,7 @@ export function TopicHubClient({
                 <div>
                   <h2 id="visual-heading">Ilustrasi &amp; Diagram Topik</h2>
                   <p className="muted text-sm">
-                    Ilustrasi bersifat konseptual. Untuk simulasi interaktif langkah demi langkah, gunakan halaman Latihan.
+                    Eksplorasi diagram interaktif, unggah berkas PNG/JPEG/WebP, atau simpan tautan visual eksternal.
                   </p>
                 </div>
                 {!topic.effectivelyArchived && (
