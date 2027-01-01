@@ -56,3 +56,15 @@ P03 / T14 — Panel Visual diperlebar dan panel pendamping mendukung layar penuh
 | P01–P08 · Regresi perjalanan belajar | E2E `mvp-journey` lulus dengan SQLite terisolasi. |
 
 Lulus pada perubahan ini — `pnpm.cmd lint`, `pnpm.cmd test` (82/82), `pnpm.cmd build` termasuk TypeScript dan `pnpm.cmd test:e2e concepts mvp-journey --reporter=list` (2/2). Tautan berkas lokal README valid. Typecheck terpisah, suite integrasi dan E2E lain tidak dijalankan ulang. Langkah berikutnya adalah meninjau isi ilustrasi per modul sebelum mengembangkan outline menjadi pelajaran lengkap.
+
+## Phase 1 · P03 dan P06 — Sebelum praktik
+
+P03 menampilkan alat opsional dan satu pengingat per topik dari `lib/learning/practice-reminders.ts` untuk 90 topik bawaan. Topik pribadi mendapat pengingat umum. P06 memakai tautan ke bagian latihan untuk 12 topik yang sudah memiliki latihan terkait. Tidak ada migrasi atau perubahan data pengguna.
+
+Lulus — `pnpm.cmd lint`, `pnpm.cmd test` (83/83), `pnpm.cmd build` termasuk TypeScript, dan `pnpm.cmd test:e2e concepts practice.spec --reporter=list` (2/2, Edge dan SQLite terisolasi). Pemeriksaan meliputi pengingat DHCP relay, lebar 390 px, navigasi ke latihan, Packet Journey dan penyimpanan catatan latihan. Suite integrasi dan E2E lainnya tidak dijalankan ulang. Berikutnya tinjau rekomendasi alat saat memperbarui isi tiap modul.
+
+## Phase 1 · P03 — Kartu bacaan berurutan
+
+Halaman topik membentuk kartu dari judul Markdown tingkat 1 dan 2. Kartu berdampingan pada desktop dan tersusun vertikal pada layar sempit. Panah menautkan bagian berikutnya sesuai urutan dokumen. Ilustrasi mendapat satu baris penuh. Isi tersimpan dan skema tetap sama.
+
+Lulus — lint setelah perbaikan arah panah, 83 uji unit, build produksi termasuk TypeScript, E2E Edge terisolasi `concepts` dan `mvp-journey` (2/2), serta pengulangan `concepts` dengan tema terang (1/1). Pengujian mencakup posisi kartu, fokus keyboard, lebar diagram dan overflow halaman. Suite integrasi dan E2E lainnya tidak diulang. Berikutnya tinjau kenyamanan membaca pada [desktop](learning-ui-preview/reading-flow-1440.png), [tablet](learning-ui-preview/reading-flow-768.png) dan [ponsel](learning-ui-preview/reading-flow-390.png).

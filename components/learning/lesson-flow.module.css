@@ -1,0 +1,83 @@
+.flow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.step {
+  --tone: var(--accent);
+  position: relative;
+  min-width: 0;
+  scroll-margin-top: 7rem;
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+  border: 1px solid var(--border);
+  border-radius: 1.15rem;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--tone) 5%, var(--surface)), var(--surface) 50%);
+  box-shadow: 0 4px 14px rgb(8 24 56 / 4%);
+}
+.step[data-wide] { grid-column: 1 / -1; }
+.step[data-tone="green"] { --tone: var(--ok-text); }
+.step[data-tone="amber"] { --tone: var(--warn-text); }
+.step:target { border-color: var(--tone); }
+.heading {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin-bottom: 1rem;
+}
+.heading > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 11%, var(--surface));
+  border-radius: .8rem;
+  font: 700 1rem ui-monospace, monospace;
+}
+.heading h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 0;
+  border: none;
+  letter-spacing: -.02em;
+}
+.step .copy:global(.safe-markdown) { max-width: none; overflow-wrap: anywhere; }
+.copy:empty { display: none; }
+.copy > :global(ul.md-list) { list-style: disc; }
+.copy > :global(ol.md-list) { list-style: decimal; }
+.copy li::marker { color: var(--tone); }
+.step > :global(.lesson-practice-card) { margin-top: 1rem; }
+.arrow {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc(100% + 1.375rem);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  background: var(--surface);
+}
+.arrow svg { transform: rotate(90deg); }
+.arrow:hover, .arrow:focus-visible { border-color: currentColor; background: var(--surface-subtle); }
+@media (min-width: 56rem) {
+  .arrow[data-across="true"] { top: 2.9rem; left: calc(100% + 1.375rem); }
+  .arrow[data-across="true"] svg { transform: none; }
+  .step:not([data-wide]) .arrow[data-across="false"] { left: -1.375rem; }
+  .step[data-wide][data-goals] .copy > :global(.md-list) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.6rem;
+  }
+}
+@media (max-width: 55.999rem) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+}

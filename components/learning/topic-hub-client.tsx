@@ -16,6 +16,7 @@ import { ActionMenu } from "../ui/action-menu";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 import { Icon } from "../ui/icons";
 import { BuiltinDiagram } from "./builtin-diagram";
+import { LessonFlow } from "./lesson-flow";
 import { ConceptExplorer } from "./concept-explorer";
 import type { ConceptMap } from "../../lib/learning/concept-maps";
 import { SelfCheckList } from "./self-check-list";
@@ -100,45 +101,9 @@ const COMPANION_TITLES = {
   checklist: "Checklist kompetensi",
 };
 
-function splitLesson(markdown: string, heading: "Ilustrasi" | "Latihan"): { before: string; after: string } {
-  const lines = markdown.replaceAll("\r\n", "\n").split("\n");
-  let fenceChar: string | null = null;
-  let seenHeading = false;
-  const sectionHeading = new RegExp(`^##\\s+${heading}\\b`, "i");
-
-  for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
-    if (fenceChar) {
-      if (trimmed.startsWith(fenceChar)) fenceChar = null;
-      continue;
-    }
-    if (trimmed.startsWith("```")) {
-      fenceChar = "```";
-      continue;
-    }
-    if (trimmed.startsWith("~~~")) {
-      fenceChar = "~~~";
-      continue;
-    }
-
-    const isSectionHeading = sectionHeading.test(trimmed);
-    if (heading === "Ilustrasi" && isSectionHeading && !seenHeading) {
-      seenHeading = true;
-      continue;
-    }
-
-    if ((heading === "Latihan" && isSectionHeading) || (seenHeading && /^##\s+/.test(trimmed))) {
-      return {
-        before: lines.slice(0, i).join("\n"),
-        after: lines.slice(i).join("\n"),
-      };
-    }
-  }
-
-  return { before: markdown, after: "" };
-}
 
 export function TopicHubClient({
+  reminder,
   concept,
   epoch,
   timezone,
@@ -150,6 +115,7 @@ export function TopicHubClient({
   epoch: string;
   timezone: string;
   initialTopic: HubTopicData;
+  reminder?: { optionalTool: string; advice: string };
   concept: ConceptMap | "binary" | null;
   initialTab: HubTab;
   practiceLinks: PracticeLink[];
@@ -582,10 +548,6 @@ export function TopicHubClient({
     (item): item is HubIllustration & { diagramKey: BuiltinDiagramKey } =>
       item.kind === "BUILTIN" && item.diagramKey !== null,
   );
-  const illustrationSection = primaryBuiltin ? splitLesson(topic.bodyMarkdown, "Ilustrasi") : null;
-  const beforeDiagram = illustrationSection?.after ? illustrationSection.before : "";
-  const mainLesson = illustrationSection?.after || topic.bodyMarkdown;
-  const lessonBody = practiceLinks.length ? splitLesson(mainLesson, "Latihan") : { before: mainLesson, after: "" };
 
   const confirmation = (
     <ConfirmDialog
@@ -716,7 +678,25 @@ export function TopicHubClient({
         )}
       </div>
 
-      <section className="practice-card reading-width lesson-reading-card" aria-labelledby="materi-heading">
+      <section className={`reading-width lesson-reading-card ${editingLesson ? "practice-card" : "lesson-view"}`} aria-labelledby="materi-heading">
+        {!editingLesson && (
+          <aside className="practice-reminder" aria-label="Sebelum praktik">
+            <div className="practice-reminder-heading">
+              <Icon name="tools" size={18} />
+              <strong>Sebelum praktik</strong>
+            </div>
+            <p>
+              <strong>NetPath di browser</strong>
+              {practiceLinks.map(link => (
+                <span key={link.href}> · <a href="#latihan-materi" className="md-link">
+                  {link.tool === "subnet" ? "IPv4 Subnet Lab" : "Packet Journey"}
+                </a></span>
+              ))}
+              {reminder && <span className="muted"> · Opsional: {reminder.optionalTool}</span>}
+            </p>
+            <p>{reminder?.advice ?? "Periksa kebutuhan alat pada naskah dan referensi topik. Gunakan data contoh dan lingkungan lab yang diizinkan."}</p>
+          </aside>
+        )}
         <h2 id="materi-heading">{editingLesson ? "Edit materi" : "Naskah materi"}</h2>
 
               {editingLesson ? (
@@ -826,41 +806,29 @@ export function TopicHubClient({
                       Materi ini berstatus <strong>Outline</strong> (kerangka belajar awal, belum pelajaran lengkap).
                     </p>
                   )}
-                  {!primaryBuiltin && explorer}
-                  {beforeDiagram && <SafeMarkdown content={beforeDiagram} />}
-                  {primaryBuiltin && beforeDiagram && (
-                    <div className="embedded-diagram-wrap">
-                      <BuiltinDiagram
-                        diagramKey={primaryBuiltin.diagramKey}
-                        topicSlug={topic.slug}
-                        title={primaryBuiltin.title}
-                        alt={primaryBuiltin.alt}
-                        caption={primaryBuiltin.caption}
-                        source={primaryBuiltin.source}
-                        compact
-                        onOpenVisualTab={() => selectTab("visual")}
-                      />
-                    </div>
-                  )}
-                  {lessonBody.before && <SafeMarkdown content={lessonBody.before} />}
-                  {practiceLinks.length > 0 && (
-                    <section className="lesson-practice-card" id="latihan-materi" aria-label="Latihan terkait">
-                      <span className="study-card-icon"><Icon name="practice" /></span>
-                      <div>
-                        <h3>Coba latihan</h3>
-                        {practiceLinks.map((link) => (
-                          <Link key={link.href} href={link.href} className="study-text-link">
-                            {link.label} <Icon name="arrow" size={15} />
-                          </Link>
-                        ))}
+                  <LessonFlow
+                    content={topic.bodyMarkdown}
+                    visual={primaryBuiltin ? (
+                      <div className="embedded-diagram-wrap">
+                        <BuiltinDiagram diagramKey={primaryBuiltin.diagramKey} topicSlug={topic.slug}
+                          title={primaryBuiltin.title} alt={primaryBuiltin.alt} caption={primaryBuiltin.caption}
+                          source={primaryBuiltin.source} compact onOpenVisualTab={() => selectTab("visual")} />
                       </div>
-                    </section>
-                  )}
-                  {lessonBody.after && <SafeMarkdown content={lessonBody.after} />}
-                  {primaryBuiltin && !beforeDiagram && (
-                    <BuiltinDiagram diagramKey={primaryBuiltin.diagramKey} topicSlug={topic.slug} title={primaryBuiltin.title}
-                      alt={primaryBuiltin.alt} caption={primaryBuiltin.caption} compact onOpenVisualTab={() => selectTab("visual")} />
-                  )}
+                    ) : explorer}
+                    practice={practiceLinks.length > 0 && (
+                      <section className="lesson-practice-card" id="latihan-materi" aria-label="Latihan terkait">
+                        <span className="study-card-icon"><Icon name="practice" /></span>
+                        <div>
+                          <h3>Coba latihan</h3>
+                          {practiceLinks.map((link) => (
+                            <Link key={link.href} href={link.href} className="study-text-link">
+                              {link.label} <Icon name="arrow" size={15} />
+                            </Link>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                  />
                   {tab !== "latihan" && (topic.selfChecks.length > 0 || topic.selfChecksInvalid) && (
                     <SelfCheckList items={topic.selfChecks} invalid={topic.selfChecksInvalid} />
                   )}

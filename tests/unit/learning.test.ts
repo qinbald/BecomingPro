@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { conceptMaps, getConceptMap } from "../../lib/learning/concept-maps";
+import { getPracticeReminder } from "../../lib/learning/practice-reminders";
 import { getContinue, getProgress } from "../../lib/learning/progress";
 import { validateSeedPackage } from "../../lib/server/seed-data";
 import { illustrationSpecs, modules, outcomes, sourceCatalog, topics } from "../../prisma/seed/netpath-curriculum-id";
 
 describe("kurikulum", () => {
+  it("menyediakan pengingat alat per topik tanpa mencocokkan slug pribadi", () => {
+    for (const { id, slug } of topics) {
+      const reminder = getPracticeReminder(id, slug);
+      expect(reminder?.optionalTool.trim(), slug).toBeTruthy();
+      expect(reminder?.advice.trim(), slug).toBeTruthy();
+      expect(getPracticeReminder("personal", slug)).toBeUndefined();
+    }
+  });
   it("menyediakan satu visual awal untuk tiap topik bawaan, tanpa menempel pada topik pribadi", () => {
     for (const { id, slug } of topics) {
       const map = getConceptMap(id, slug);

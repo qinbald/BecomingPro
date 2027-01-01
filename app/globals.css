@@ -2438,7 +2438,8 @@ body {
 }
 .roadmap-module-toggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
 
-.study-topic { width: min(100%, 60rem); margin-inline: auto; }
+.study-topic { width: 100%; margin-inline: auto; }
+.lesson-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .lesson-header h1 { overflow-wrap: anywhere; }
 .lesson-header { padding-block: 0.4rem 0.2rem; }
 .lesson-prerequisite { margin-block-start: 0.55rem; color: var(--muted); }
@@ -2447,8 +2448,24 @@ body {
 .study-chip { background: var(--surface); border-color: var(--border); }
 .lesson-reading-card { width: 100%; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .lesson-reading-card > h2 { font-size: 1rem; color: var(--muted); }
-.lesson-reading-card > :is(.safe-markdown, .embedded-diagram-wrap, form) { min-width: 0; }
-.lesson-reading-card > .safe-markdown { margin-inline: 0; }
+.practice-reminder {
+  padding: .85rem 1rem;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: .35rem .8rem .8rem .35rem;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  display: grid;
+  gap: .25rem;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.practice-reminder-heading {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--accent);
+}
+#latihan-materi { scroll-margin-top: 7rem; }
+.lesson-reading-card > form { min-width: 0; }
 .lesson-practice-card {
   display: flex;
   align-items: start;
@@ -2548,7 +2565,7 @@ html:has(.lesson-dialog[open]) { overflow: hidden; }
 @media (max-width: 32rem) {
   .study-recommendations .study-filter-content { inset-inline: 0 auto; }
   .study-toolbar .study-search-field { flex-basis: 9rem; min-width: min(100%, 9rem); }
-  .lesson-reading-card { padding: 1rem; }
+  .lesson-reading-card.practice-card { padding: 1rem; }
 }
 
 .lesson-dialog[data-expanded="true"] {

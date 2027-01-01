@@ -438,8 +438,13 @@ function renderListNode(list: ListNode, keyPrefix: string): ReactNode {
 }
 
 export function SafeMarkdown({ content }: { content: string }) {
+  return <div className="safe-markdown">{renderMarkdown(content).blocks}</div>;
+}
+
+export function renderMarkdown(content: string) {
   const lines = content.replaceAll("\r\n", "\n").split("\n");
   const blocks: ReactNode[] = [];
+  const headings: { title: string; offset: number }[] = [];
   let i = 0;
 
   while (i < lines.length) {
@@ -490,7 +495,10 @@ export function SafeMarkdown({ content }: { content: string }) {
       const level = headingMatch[1].length;
       const text = headingMatch[2].replace(/\s+#+\s*$/, "");
       const key = `h-${i}`;
-      if (level <= 2) blocks.push(<h2 key={key} className="md-h2">{renderInline(text, key)}</h2>);
+      if (level <= 2) {
+        headings.push({ title: text, offset: blocks.length });
+        blocks.push(<h2 key={key} className="md-h2">{renderInline(text, key)}</h2>);
+      }
       else if (level === 3) blocks.push(<h3 key={key} className="md-h3">{renderInline(text, key)}</h3>);
       else if (level === 4) blocks.push(<h4 key={key} className="md-h4">{renderInline(text, key)}</h4>);
       else blocks.push(<h5 key={key} className="md-h5">{renderInline(text, key)}</h5>);
@@ -610,5 +618,5 @@ export function SafeMarkdown({ content }: { content: string }) {
     }
   }
 
-  return <div className="safe-markdown">{blocks}</div>;
+  return { blocks, headings };
 }

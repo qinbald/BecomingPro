@@ -31,6 +31,12 @@ Untuk menjalankan versi produksi secara lokal, hentikan server pengembangan, jal
 
 ## Membaca ilustrasi dan mencoba latihan
 
+Ikuti nomor pada kartu bacaan dari kiri ke kanan, lalu ke baris berikutnya. Pilih panah antarbagian dengan klik atau **Tab** lalu **Enter** untuk berpindah langsung. Di layar sempit, kartu tersusun dari atas ke bawah. Ilustrasi menggunakan lebar penuh. Saat menyunting materi sendiri, gunakan judul Markdown seperti `## Tujuan` dan `## Cara kerja` untuk memulai kartu baru. Subjudul `###` tetap berada di kartu yang sama.
+
+Lihat **Sebelum praktik** di atas naskah setiap materi. Mulai dengan NetPath di browser. Jika ada tautan **IPv4 Subnet Lab** atau **Packet Journey**, pilih tautan untuk menuju bagian latihan pada halaman yang sama. Alat berlabel **Opsional** merupakan saran untuk praktik tambahan dan tidak dijalankan oleh NetPath.
+
+Setiap topik bawaan memiliki pengingat khusus. Misalnya, untuk DHCP relay gunakan dua subnet simulasi. Untuk Wireshark gunakan rekaman lab yang sudah disamarkan. Pada topik buatan sendiri, pengingat bersifat umum dan kebutuhan alat dapat ditulis di **Edit Materi**.
+
 | Cari topik berikut | Coba interaksi ini |
 | --- | --- |
 | Bilangan biner dan desimal | Matikan bit berbobot 64 pada angka 192. Hasilnya 128. Aktifkan bit 1 untuk mendapatkan 129. |
