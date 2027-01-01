@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
+import { conceptMaps, getConceptMap } from "../../lib/learning/concept-maps";
 import { getContinue, getProgress } from "../../lib/learning/progress";
 import { validateSeedPackage } from "../../lib/server/seed-data";
 import { illustrationSpecs, modules, outcomes, sourceCatalog, topics } from "../../prisma/seed/netpath-curriculum-id";
 
 describe("kurikulum", () => {
+  it("menyediakan satu visual awal untuk tiap topik bawaan, tanpa menempel pada topik pribadi", () => {
+    for (const { id, slug } of topics) {
+      const map = getConceptMap(id, slug);
+      expect(Boolean(map), slug).toBe(!illustrationSpecs.some(item => item.topicId === id));
+      expect(getConceptMap("personal", slug)).toBeNull();
+      if (map && map !== "binary") {
+        expect(new Set(map.nodes.map(([label]) => label)).size).toBe(3);
+        expect(map.nodes.every(([label, detail]) => label.trim() && detail.trim())).toBe(true);
+      }
+    }
+    expect(Object.keys(conceptMaps)).toHaveLength(79);
+  });
   it("memvalidasi nilai paket tanpa mengubah isi", () => {
     const data = validateSeedPackage();
     expect(data.modules).toEqual(modules);

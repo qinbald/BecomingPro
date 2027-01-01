@@ -1,0 +1,84 @@
+.card {
+  container-type: inline-size;
+  margin-block: 1rem;
+  padding: clamp(.75rem, 2vw, 1.4rem);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.card figcaption { font-size: 1.15rem; font-weight: 700; }
+.card p { color: var(--muted); font-size: .9rem; }
+.flow, .compare, .bits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+  margin-block: 1.2rem;
+}
+.flow { gap: 2rem; }
+.bits { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .35rem; }
+.card button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+  border-radius: .75rem;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  color: var(--text);
+  padding: .85rem .25rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.card button:hover { border-color: var(--accent); }
+.card button[aria-pressed="true"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px;
+}
+.card small {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  background: var(--background);
+  border-radius: 50%;
+}
+.card [aria-pressed="true"] small { background: var(--accent); color: var(--surface); }
+.bits button { font: bold 1.25rem monospace; }
+.bits small { width: auto; padding-inline: .2rem; font-size: .8rem; border-radius: .25rem; }
+.flow button:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  left: 100%;
+  width: 2rem;
+  font-size: 1.4rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+.detail {
+  display: block;
+  border-inline-start: .2rem solid var(--accent);
+  padding-inline-start: .85rem;
+}
+.detail strong { display: block; color: var(--accent); }
+@container (width < 30rem) {
+  .flow, .compare { grid-template-columns: 1fr; }
+  .flow button, .compare button {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: .5rem .8rem;
+    gap: .75rem;
+  }
+  .flow button:not(:last-child)::after {
+    top: 100%;
+    left: .7rem;
+    line-height: 2rem;
+    transform: rotate(90deg);
+  }
+  .bits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

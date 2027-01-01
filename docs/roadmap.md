@@ -44,3 +44,15 @@ Integrasi SQLite lulus 16/16 dengan `pnpm.cmd test:integration --maxWorkers=1`. 
 Gate berikutnya adalah review tampilan dengan pemilik. Risiko jalur recovery pada workspace yang melampaui batas metadata memerlukan pekerjaan data safety terpisah.
 
 P03 / T14 — Panel Visual diperlebar dan panel pendamping mendukung layar penuh. Lint, build produksi, dan E2E `mvp-journey` lulus. Diagram topologi diuji tanpa geser horizontal pada 768 dan 1280 px, serta pada 390 px dalam mode layar penuh. [Pratinjau topologi](learning-ui-preview/topologi-panel-lebar.png).
+
+## Phase 1 · P03 — Ilustrasi outline dan panduan penggunaan
+
+[README](../README.md) memuat instalasi, contoh sesi, navigasi P01–P08 dan pemulihan. Visual tambahan ditentukan dari ID dan slug topik bawaan pada halaman belajar. Tidak ada migrasi, penulisan ilustrasi ke SQLite atau perubahan status konten.
+
+| Kriteria | Bukti |
+| --- | --- |
+| P03 · Visual awal dan pemisahan outline | Uji unit mencocokkan 90 topik dengan 10 ilustrasi seed, 79 diagram alur atau perbandingan, dan satu oktet interaktif. |
+| P03 · Interaksi bacaan dan panel | E2E `concepts` di Edge menguji [DHCP relay](learning-ui-preview/relay.png), pilihan rute, keyboard, hasil konversi dan lebar 390 serta 1440 px. |
+| P01–P08 · Regresi perjalanan belajar | E2E `mvp-journey` lulus dengan SQLite terisolasi. |
+
+Lulus pada perubahan ini — `pnpm.cmd lint`, `pnpm.cmd test` (82/82), `pnpm.cmd build` termasuk TypeScript dan `pnpm.cmd test:e2e concepts mvp-journey --reporter=list` (2/2). Tautan berkas lokal README valid. Typecheck terpisah, suite integrasi dan E2E lain tidak dijalankan ulang. Langkah berikutnya adalah meninjau isi ilustrasi per modul sebelum mengembangkan outline menjadi pelajaran lengkap.

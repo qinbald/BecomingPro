@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { getConceptMap } from "../../../lib/learning/concept-maps";
 import { notFound } from "next/navigation";
 import { WorkspaceShell } from "../../../components/layout/workspace-shell";
 import { TopicHubClient, type HubTab, type HubTopicData } from "../../../components/learning/topic-hub-client";
@@ -125,6 +126,7 @@ export default async function TopicHubPage({ params, searchParams }: Context) {
         epoch={settings.workspaceEpoch}
         timezone={settings.timezone}
         initialTopic={hubTopic}
+        concept={getConceptMap(topic.id, topic.slug)}
         initialTab={initialTab}
         practiceLinks={practiceLinks}
         relatedTopics={relatedTopics}

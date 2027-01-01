@@ -16,6 +16,8 @@ import { ActionMenu } from "../ui/action-menu";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 import { Icon } from "../ui/icons";
 import { BuiltinDiagram } from "./builtin-diagram";
+import { ConceptExplorer } from "./concept-explorer";
+import type { ConceptMap } from "../../lib/learning/concept-maps";
 import { SelfCheckList } from "./self-check-list";
 
 export type HubTab = "materi" | "visual" | "catatan" | "referensi" | "latihan" | "checklist";
@@ -137,6 +139,7 @@ function splitLesson(markdown: string, heading: "Ilustrasi" | "Latihan"): { befo
 }
 
 export function TopicHubClient({
+  concept,
   epoch,
   timezone,
   initialTopic,
@@ -147,11 +150,16 @@ export function TopicHubClient({
   epoch: string;
   timezone: string;
   initialTopic: HubTopicData;
+  concept: ConceptMap | "binary" | null;
   initialTab: HubTab;
   practiceLinks: PracticeLink[];
   relatedTopics: { id: string; title: string; contentState: string }[];
 }) {
   const [topic, setTopic] = useState<HubTopicData>(initialTopic);
+  const [selection, setSelection] = useState(concept === "binary" ? 192 : 0);
+  const explorer = concept && (
+    <ConceptExplorer concept={concept} value={selection} onChange={setSelection} />
+  );
   const [tab, setTab] = useState<HubTab>(initialTab);
   const [panelExpanded, setPanelExpanded] = useState(false);
   const companionDialog = useRef<HTMLDialogElement>(null);
@@ -701,7 +709,7 @@ export function TopicHubClient({
         <button type="button" className="study-chip" aria-haspopup="dialog" onClick={() => selectTab("referensi")}>
           <Icon name="resources" size={17} /> Referensi
         </button>
-        {(topic.illustrations.length > 0 || !topic.effectivelyArchived) && (
+        {(concept || topic.illustrations.length > 0 || !topic.effectivelyArchived) && (
           <button type="button" className="study-chip" aria-haspopup="dialog" onClick={() => selectTab("visual")}>
             <Icon name="visual" size={17} /> Visual
           </button>
@@ -818,6 +826,7 @@ export function TopicHubClient({
                       Materi ini berstatus <strong>Outline</strong> (kerangka belajar awal, belum pelajaran lengkap).
                     </p>
                   )}
+                  {!primaryBuiltin && explorer}
                   {beforeDiagram && <SafeMarkdown content={beforeDiagram} />}
                   {primaryBuiltin && beforeDiagram && (
                     <div className="embedded-diagram-wrap">
@@ -993,7 +1002,8 @@ export function TopicHubClient({
                 </form>
               )}
 
-              {topic.illustrations.length === 0 ? (
+              {explorer}
+              {topic.illustrations.length === 0 ? concept ? null : (
                 <div className="empty-state">
                   <p className="muted text-sm">Belum ada ilustrasi khusus untuk topik ini.</p>
                 </div>
